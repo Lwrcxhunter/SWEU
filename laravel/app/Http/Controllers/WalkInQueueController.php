@@ -27,7 +27,7 @@ class WalkInQueueController extends Controller
         }
 
         $filters = $request->validate([
-            'stage' => 'nullable|in:all,unassigned,waiting,student,confirmed,completed,cancelled',
+            'stage' => 'nullable|in:all,unassigned,waiting,student,confirmed,completed,cancelled,priority',
             'search' => 'nullable|string|max:100',
             'appointment_date' => 'nullable|date_format:Y-m-d',
             'calendar_date' => 'nullable|date_format:Y-m-d',
@@ -45,6 +45,7 @@ class WalkInQueueController extends Controller
         $queue = clone $base;
         match ($stage) {
             'unassigned' => $queue->whereIn('status', CounselorAvailability::ACTIVE_STATUSES)->where(fn ($q) => $q->whereNull('counselor_id')->orWhere('status', 'reassignment_requested')),
+            'priority' => $queue->whereIn('status', CounselorAvailability::ACTIVE_STATUSES)->whereIn('priority', ['urgent', 'elevated']),
             'waiting' => $queue->whereNotNull('counselor_id')->whereIn('status', ['assigned', 'assigned_pending_accept', 'assigned_pending_counselor', 'rescheduled']),
             'student' => $queue->where('status', 'counselor_accepted_pending_student'),
             'confirmed' => $queue->whereIn('status', ['accepted', 'confirmed']),
@@ -70,7 +71,7 @@ class WalkInQueueController extends Controller
             $user->setRelation('availabilitySchedule', $schedulesMap->get((string) $user->id));
         }
 
-        $allAppointmentsSummary = Appointment::all(['status', 'counselor_id']);
+        $allAppointmentsSummary = Appointment::all(['status', 'counselor_id', 'priority']);
         $activeAppointmentsSummary = $allAppointmentsSummary->whereIn('status', CounselorAvailability::ACTIVE_STATUSES);
         $activeSessionsByCounselor = $activeAppointmentsSummary
             ->filter(fn ($a) => ! empty($a->counselor_id))
@@ -90,7 +91,7 @@ class WalkInQueueController extends Controller
             ->get(['_id', 'counselor_id', 'scheduled_date', 'scheduled_time', 'status']);
         $byCounselor = $bookings->groupBy(fn ($booking) => (string) $booking->counselor_id);
 
-        $appointments = Views::appointments($appointments, true)->through(
+        $appointments = Views::appointments($appointments, true, includeEmotionalDetail: false)->through(
             function ($appointment) use ($users, $availability, $schedules, $byCounselor, $schedulesMap) {
                 // Operational lists do not need questionnaire answers or signatures.
                 unset($appointment['initial_visit_questionnaire'], $appointment['signature']);
@@ -209,6 +210,7 @@ class WalkInQueueController extends Controller
             'metrics' => [
                 'queue_total' => $allAppointmentsSummary->count(),
                 'unassigned_count' => $activeAppointmentsSummary->filter(fn ($a) => empty($a->counselor_id) || $a->status === 'reassignment_requested')->count(),
+                'priority_count' => $activeAppointmentsSummary->whereIn('priority', ['urgent', 'elevated'])->count(),
                 'waiting_count' => $allAppointmentsSummary->filter(fn ($a) => ! empty($a->counselor_id) && in_array($a->status, ['assigned', 'assigned_pending_accept', 'assigned_pending_counselor', 'rescheduled'], true))->count(),
                 'student_count' => $allAppointmentsSummary->where('status', 'counselor_accepted_pending_student')->count(),
                 'confirmed_count' => $allAppointmentsSummary->whereIn('status', ['accepted', 'confirmed'])->count(),

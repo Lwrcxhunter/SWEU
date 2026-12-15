@@ -129,8 +129,8 @@ export default function Reports({
                     Bukidnon State University
                 </h1>
                 <p className="text-sm font-semibold text-slate-700">
-                    Student Welfare and Evaluation Unit (SWEU) · Guidance and
-                    Counseling Office
+                    Student Welfare and Engagement Unit (SWEU) · Guidance and
+                    Counseling Services
                 </p>
                 <h2 className="mt-4 text-lg font-bold text-slate-900 underline">
                     OFFICIAL GUIDANCE ACCOMPLISHMENT & PERFORMANCE REPORT
@@ -209,48 +209,74 @@ export default function Reports({
                 </div>
             </div>
 
-            {/* Mode Switcher: Analytics vs Accomplishment Reports (Hidden on Print) */}
-            <div className="print:hidden mb-6 flex rounded-2xl bg-slate-200/60 p-1 border border-slate-200/80 shadow-inner max-w-md">
-                <button
-                    type="button"
-                    onClick={() => setHubView("analytics")}
-                    className={
-                        "flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold transition-all " +
-                        (hubView === "analytics"
-                            ? "bg-white text-sky-900 shadow-xs"
-                            : "text-slate-600 hover:text-slate-900")
-                    }
-                >
-                    <BarChart3
-                        size={15}
+            {/* Mode Switcher + 1-Click Daily/Weekly/Monthly Cadence Bar (Hidden on Print) */}
+            <div className="print:hidden mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="flex rounded-2xl bg-slate-200/60 p-1 border border-slate-200/80 shadow-inner max-w-md w-full">
+                    <button
+                        type="button"
+                        onClick={() => setHubView("analytics")}
                         className={
-                            hubView === "analytics"
-                                ? "text-sky-600"
-                                : "text-slate-400"
+                            "flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold transition-all " +
+                            (hubView === "analytics"
+                                ? "bg-white text-sky-900 shadow-xs"
+                                : "text-slate-600 hover:text-slate-900")
                         }
-                    />
-                    <span>Analytics & Trends</span>
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setHubView("reports")}
-                    className={
-                        "flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold transition-all " +
-                        (hubView === "reports"
-                            ? "bg-white text-sky-900 shadow-xs"
-                            : "text-slate-600 hover:text-slate-900")
-                    }
-                >
-                    <FileText
-                        size={15}
+                    >
+                        <BarChart3
+                            size={15}
+                            className={
+                                hubView === "analytics"
+                                    ? "text-sky-600"
+                                    : "text-slate-400"
+                            }
+                        />
+                        <span>Analytics &amp; Trends</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setHubView("reports")}
                         className={
-                            hubView === "reports"
-                                ? "text-sky-600"
-                                : "text-slate-400"
+                            "flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-bold transition-all " +
+                            (hubView === "reports"
+                                ? "bg-white text-sky-900 shadow-xs"
+                                : "text-slate-600 hover:text-slate-900")
                         }
-                    />
-                    <span>Accomplishment Reports</span>
-                </button>
+                    >
+                        <FileText
+                            size={15}
+                            className={
+                                hubView === "reports"
+                                    ? "text-sky-600"
+                                    : "text-slate-400"
+                            }
+                        />
+                        <span>Accomplishment Reports</span>
+                    </button>
+                </div>
+
+                <div className="inline-flex items-center gap-1 rounded-2xl border border-sky-200 bg-white p-1 shadow-xs self-start lg:self-auto">
+                    {[
+                        { key: "today", label: "Daily Report" },
+                        { key: "this_week", label: "Weekly Report" },
+                        { key: "this_month", label: "Monthly Report" },
+                    ].map((cadence) => {
+                        const active = form.data.preset === cadence.key;
+                        return (
+                            <button
+                                key={cadence.key}
+                                type="button"
+                                onClick={() => handlePresetChange(cadence.key)}
+                                className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                                    active
+                                        ? "bg-[#245D89] text-white shadow-xs"
+                                        : "text-[#5C7283] hover:bg-[#EAF2F8]/70 hover:text-[#172B3A]"
+                                }`}
+                            >
+                                {cadence.label}
+                            </button>
+                        );
+                    })}
+                </div>
             </div>
 
             {/* Quick Date Presets (Hidden on Print) */}
@@ -1322,7 +1348,7 @@ export default function Reports({
                             Guidance Office Staff / Psychometrician
                         </p>
                         <p className="text-[10px] text-slate-500 mt-1">
-                            Student Welfare and Evaluation Unit
+                            Student Welfare and Engagement Unit (SWEU)
                         </p>
                     </div>
                     <div>

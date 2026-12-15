@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { Link, useForm } from "@inertiajs/react";
 import Office from "@/Components/Office";
+import { ArrowLeft, Check } from "lucide-react";
 import WizardStep1Review from "./Wizard/WizardStep1Review";
 import WizardStep2Questionnaire from "./Wizard/WizardStep2Questionnaire";
 import WizardStep3Signature from "./Wizard/WizardStep3Signature";
 import WizardStep4Preview from "./Wizard/WizardStep4Preview";
 
 const WIZARD_STEPS = [
-    { num: 1, title: "1. Personal & Medical Review" },
-    { num: 2, title: "2. Visit Questionnaire" },
-    { num: 3, title: "3. Verification & Signature" },
-    { num: 4, title: "4. Document Preview & Submit" },
+    { num: 1, title: "Profile" },
+    { num: 2, title: "Visit & Time" },
+    { num: 3, title: "Sign" },
+    { num: 4, title: "Review" },
 ];
 
 export default function AppointmentWizard({
@@ -79,6 +80,8 @@ export default function AppointmentWizard({
         channel: "face_to_face",
         scheduled_date: "",
         scheduled_time: "08:00",
+        emotional_mood: "",
+        urgency_preference: "scheduled_fine",
         reason: "",
         expectations: "",
         average_sleep: "6 - 7 hours",
@@ -100,7 +103,7 @@ export default function AppointmentWizard({
         if (e) e.preventDefault();
         setUpdateSuccess(false);
         setUpdateFeedbackMessage("");
-        profileForm.post(route("personal-information.store"), {
+        profileForm.post(route("personal-information.store", {}, false), {
             preserveScroll: true,
             onSuccess: () => {
                 setUpdateSuccess(true);
@@ -126,6 +129,9 @@ export default function AppointmentWizard({
             channel: appointmentForm.data.channel || "face_to_face",
             scheduled_date: appointmentForm.data.scheduled_date,
             scheduled_time: appointmentForm.data.scheduled_time,
+            emotional_mood: appointmentForm.data.emotional_mood || "neutral",
+            urgency_preference:
+                appointmentForm.data.urgency_preference || "scheduled_fine",
             reason: appointmentForm.data.reason,
             expectations: appointmentForm.data.expectations,
             average_sleep: appointmentForm.data.average_sleep,
@@ -140,12 +146,13 @@ export default function AppointmentWizard({
         };
 
         appointmentForm.transform(() => payload);
-        appointmentForm.post(route("appointments.store"), {
+        appointmentForm.post(route("appointments.store", {}, false), {
                 onError: (errors) => {
                     if (
                         errors.channel ||
                         errors.scheduled_date ||
-                        errors.scheduled_time
+                        errors.scheduled_time ||
+                        errors.emotional_mood
                     )
                         setStep(2);
                 },
@@ -160,41 +167,74 @@ export default function AppointmentWizard({
 
     return (
         <Office
-            title="Request a Counseling Session"
-            eyebrow="Guidance Intake Wizard"
-            description="Complete the 4-step intake process to review personal data, state your visit concerns, verify information, and schedule a session."
+            title="Book a session"
+            eyebrow={null}
             action={
                 <Link
                     href={route("appointments.index")}
-                    className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-bold text-sky-700 shadow-sm hover:bg-sky-50 transition"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE0EE] bg-white px-3.5 py-2 text-xs font-semibold text-[#245D89] shadow-xs transition hover:bg-[#EAF2F8]"
                 >
-                    &larr; Back to Appointments
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>Appointments</span>
                 </Link>
             }
         >
-            {/* Step Indicator Progress Bar */}
-            <div className="mb-8">
-                <div className="grid grid-cols-4 gap-2 text-xs font-semibold text-center">
-                    {WIZARD_STEPS.map((s) => (
-                        <button
-                            key={s.num}
-                            type="button"
-                            onClick={() => s.num < step && setStep(s.num)}
-                            disabled={s.num > step}
-                            className={`p-2.5 rounded-xl border transition text-center ${
-                                step === s.num
-                                    ? "bg-sky-600 text-white border-sky-600 shadow-sm font-bold"
-                                    : s.num < step
-                                      ? "bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100"
-                                      : "bg-white/60 text-slate-400 border-sky-100 cursor-not-allowed"
-                            }`}
-                        >
-                            <span className="hidden md:inline">{s.title}</span>
-                            <span className="md:hidden">Step {s.num}</span>
-                        </button>
-                    ))}
-                </div>
-            </div>
+            {/* Clean Connected Horizontal Stepper */}
+            <nav aria-label="Booking steps" className="mb-6">
+                <ol className="flex items-center justify-between gap-2 rounded-2xl border border-[#DCE6EE] bg-white/90 px-4 py-3 shadow-[0_4px_16px_rgba(23,43,58,0.04)] backdrop-blur-xs sm:px-6">
+                    {WIZARD_STEPS.map((s, idx) => {
+                        const completed = s.num < step;
+                        const active = s.num === step;
+                        return (
+                            <li
+                                key={s.num}
+                                className="flex flex-1 items-center gap-2 last:flex-none"
+                            >
+                                <button
+                                    type="button"
+                                    onClick={() => completed && setStep(s.num)}
+                                    disabled={s.num > step}
+                                    className={`flex items-center gap-2 rounded-lg text-xs font-semibold transition ${
+                                        completed
+                                            ? "text-[#3B7A57] hover:opacity-80"
+                                            : active
+                                              ? "text-[#172B3A]"
+                                              : "text-slate-400 cursor-not-allowed"
+                                    }`}
+                                >
+                                    <span
+                                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold transition ${
+                                            completed
+                                                ? "bg-[#3B7A57] text-white"
+                                                : active
+                                                  ? "bg-[#245D89] text-white ring-4 ring-[#EAF2F8]"
+                                                  : "bg-slate-100 text-slate-400 border border-slate-200"
+                                        }`}
+                                    >
+                                        {completed ? (
+                                            <Check className="h-3.5 w-3.5 stroke-[2.5]" />
+                                        ) : (
+                                            s.num
+                                        )}
+                                    </span>
+                                    <span className="hidden sm:inline whitespace-nowrap">
+                                        {s.title}
+                                    </span>
+                                </button>
+                                {idx < WIZARD_STEPS.length - 1 && (
+                                    <div
+                                        className={`h-[2px] flex-1 rounded-full ${
+                                            completed
+                                                ? "bg-[#3B7A57]/60"
+                                                : "bg-slate-200"
+                                        }`}
+                                    />
+                                )}
+                            </li>
+                        );
+                    })}
+                </ol>
+            </nav>
 
             {/* STEP 1: REVIEW PERSONAL & MEDICAL INFORMATION */}
             {step === 1 && (

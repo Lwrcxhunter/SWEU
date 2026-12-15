@@ -21,9 +21,18 @@ class Views
             'role' => $user->role,
             'college_codes' => $user->college_codes ?? [],
             'designation' => $user->designation ?? null,
-            'preferences' => ['notification_refresh' => (bool) ($user->preferences['notification_refresh'] ?? true)],
+            'preferences' => [
+                'notification_refresh' => (bool) ($user->preferences['notification_refresh'] ?? true),
+                'appointment_alerts' => (bool) ($user->preferences['appointment_alerts'] ?? true),
+                'security_alerts' => (bool) ($user->preferences['security_alerts'] ?? true),
+                'date_format' => (string) ($user->preferences['date_format'] ?? 'MMM D, YYYY'),
+            ],
             'on_duty' => (bool) $user->on_duty,
             'available' => (bool) $user->available,
+            'google_linked' => ! empty($user->google_id),
+            'password_changed_at' => $user->password_changed_at instanceof \DateTimeInterface
+                ? $user->password_changed_at->diffForHumans()
+                : null,
         ];
     }
 
@@ -51,6 +60,8 @@ class Views
         ?User $counselor = null,
         bool $includeReassignmentNote = false,
         bool $relationsLoaded = false,
+        bool $includeEmotionalDetail = true,
+        bool $includeStudentReviewProfile = false,
     ): array {
         if (! $relationsLoaded) {
             $student = $student ?? ($appointment->student_id ? Student::find($appointment->student_id) : null);
@@ -58,10 +69,30 @@ class Views
             $counselor = $counselor ?? ($appointment->counselor_id ? User::find($appointment->counselor_id) : null);
         }
 
+        $studentData = $student ? self::student($student, $studentUser, userLoaded: true) : null;
+        if ($studentData && $includeStudentReviewProfile && $student) {
+            $personal = $student->personal_details ?? [];
+            $medical = $student->medical_history ?? [];
+            $studentData['review_profile'] = [
+                'program' => $personal['program'] ?? null,
+                'dob' => $personal['dob'] ?? $student->dob ?? null,
+                'marital_status' => $personal['marital_status'] ?? null,
+                'facebook_messenger_username' => $student->facebook_messenger_username ?? null,
+                'medical_conditions' => $medical['conditions'] ?? [],
+                'other_conditions_specify' => $medical['other_conditions_specify'] ?? null,
+                'on_prescription_meds' => (bool) ($medical['on_prescription_meds'] ?? false),
+                'current_meds_specify' => $medical['current_meds_specify'] ?? null,
+                'recent_surgeries_past_5_yrs' => (bool) ($medical['recent_surgeries_past_5_yrs'] ?? false),
+                'substance_use' => $medical['substance_use'] ?? null,
+            ];
+        }
+
+        $emotionalCheckIn = EmotionalCheckIn::forViewer($appointment->emotional_checkin ?? null, $includeEmotionalDetail);
+
         return [
             'id' => (string) $appointment->id,
             'case_id' => $appointment->case_id ? (string) $appointment->case_id : null,
-            'student' => $student ? self::student($student, $studentUser, userLoaded: true) : null,
+            'student' => $studentData,
             'counselor_id' => $appointment->counselor_id ? (string) $appointment->counselor_id : null,
             'counselor_name' => $counselor?->full_name,
             'counselor' => $counselor ? [
@@ -75,6 +106,8 @@ class Views
             ] : null,
             'onboarding_note' => $appointment->onboarding_note ?? null,
             'reassignment_note' => $includeReassignmentNote ? ($appointment->reassignment_note ?? null) : null,
+            'priority' => $appointment->priority ?? ($emotionalCheckIn['priority'] ?? 'normal'),
+            'emotional_checkin' => $emotionalCheckIn,
             'initial_visit_questionnaire' => $appointment->initial_visit_questionnaire ?? null,
             'signature' => $appointment->signature ?? null,
             'signed_at' => $appointment->signed_at ? ($appointment->signed_at instanceof \DateTimeInterface ? $appointment->signed_at->format('Y-m-d H:i:s') : (string) $appointment->signed_at) : null,
@@ -95,8 +128,12 @@ class Views
     /**
      * Batch-hydrate appointments to eliminate N+1 database queries.
      */
-    public static function appointments(mixed $appointments, bool $includeReassignmentNote = false): mixed
-    {
+    public static function appointments(
+        mixed $appointments,
+        bool $includeReassignmentNote = false,
+        bool $includeEmotionalDetail = true,
+        bool $includeStudentReviewProfile = false,
+    ): mixed {
         if ($appointments === null) {
             return null;
         }
@@ -132,12 +169,21 @@ class Views
             $users = User::whereIn('_id', $userObjectIds)->get()->keyBy(fn ($u) => (string) $u->id);
         }
 
-        $transformer = function (Appointment $appointment) use ($students, $users, $includeReassignmentNote) {
+        $transformer = function (Appointment $appointment) use ($students, $users, $includeReassignmentNote, $includeEmotionalDetail, $includeStudentReviewProfile) {
             $student = $appointment->student_id ? $students->get((string) $appointment->student_id) : null;
             $studentUser = $student && $student->user_id ? $users->get((string) $student->user_id) : null;
             $counselor = $appointment->counselor_id ? $users->get((string) $appointment->counselor_id) : null;
 
-            return self::appointment($appointment, $student, $studentUser, $counselor, $includeReassignmentNote, relationsLoaded: true);
+            return self::appointment(
+                $appointment,
+                $student,
+                $studentUser,
+                $counselor,
+                $includeReassignmentNote,
+                relationsLoaded: true,
+                includeEmotionalDetail: $includeEmotionalDetail,
+                includeStudentReviewProfile: $includeStudentReviewProfile,
+            );
         };
 
         if ($isPaginator) {

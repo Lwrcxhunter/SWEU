@@ -33,19 +33,40 @@ class SessionNoteController extends Controller
 
     public function dashboard(Request $request)
     {
-        if ($this->wantsOnlyGlobalProps($request, 'Counselor/Dashboard', ['appointments', 'followups'])) {
+        if ($this->wantsOnlyGlobalProps($request, 'Counselor/Dashboard', ['appointments', 'followups', 'stats'])) {
             return Inertia::render('Counselor/Dashboard', []);
         }
 
         $id = Ids::object($request->user()->id);
+        $today = now()->toDateString();
+
+        $pendingStatuses = ['pending', 'pending_assignment', 'assigned', 'assigned_pending_accept', 'assigned_pending_counselor', 'rescheduled'];
+
+        $stats = [
+            'awaiting_acceptance' => Appointment::where('counselor_id', $id)->whereIn('status', $pendingStatuses)->count(),
+            'priority_pending' => Appointment::where('counselor_id', $id)
+                ->whereIn('status', array_merge($pendingStatuses, ['counselor_accepted_pending_student', 'accepted', 'confirmed']))
+                ->whereIn('priority', ['urgent', 'elevated'])
+                ->count(),
+            'today_confirmed' => Appointment::where('counselor_id', $id)
+                ->where('scheduled_date', $today)
+                ->whereIn('status', ['accepted', 'confirmed'])
+                ->count(),
+            'active_cases' => CounselingCase::where('counselor_id', $id)->where('status', '!=', 'closed')->count(),
+        ];
 
         return Inertia::render('Counselor/Dashboard', [
-            'appointments' => Views::appointments(Appointment::where('counselor_id', $id)->orderByDesc('scheduled_date')->paginate(15)),
+            'appointments' => Views::appointments(
+                Appointment::where('counselor_id', $id)->orderByDesc('scheduled_date')->paginate(15),
+                includeEmotionalDetail: true,
+                includeStudentReviewProfile: true,
+            ),
             'followups' => CounselingSession::where('counselor_id', $id)->where('is_flagged_for_followup', true)
                 ->orderBy('next_followup_date')->paginate(15, ['*'], 'followup_page')->through(fn ($s) => [
                     'appointment_id' => (string) $s->appointment_id, 'next_followup_date' => $s->next_followup_date,
                     'student' => Views::student(Student::findOrFail($s->student_id)),
                 ]),
+            'stats' => $stats,
         ]);
     }
 

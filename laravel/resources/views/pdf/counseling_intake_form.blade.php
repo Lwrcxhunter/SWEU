@@ -500,6 +500,22 @@
                                             <th>Appointment Status</th>
                                             <td><strong>{{ strtoupper(str_replace('_', ' ', $appointment->status ?? 'pending')) }}</strong></td>
                                         </tr>
+                                        @php
+                                            $checkin = $appointment->emotional_checkin ?? null;
+                                        @endphp
+                                        @if(!empty($checkin))
+                                        <tr>
+                                            <th>Emotional Check-In</th>
+                                            <td><strong>{{ $checkin['label'] ?? ucfirst($checkin['mood'] ?? 'Normal') }}</strong></td>
+                                            <th>Support Priority &amp; Timeframe</th>
+                                            <td>
+                                                <strong>{{ strtoupper($checkin['priority'] ?? 'normal') }}</strong>
+                                                @if(!empty($checkin['urgency_label']))
+                                                    &middot; {{ $checkin['urgency_label'] }}
+                                                @endif
+                                            </td>
+                                        </tr>
+                                        @endif
                                         <tr>
                                             <th>Reason for Initial Visit</th>
                                             <td colspan="3">{{ $q['reason'] ?? 'Not specified' }}</td>

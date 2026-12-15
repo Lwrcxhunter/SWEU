@@ -21,7 +21,7 @@ export default function Register() {
     const resolveRoute = (name, params = {}) => {
         try {
             if (typeof route === "function") {
-                return route(name, params);
+                return route(name, params, false);
             }
         } catch {
             // Fallback gracefully

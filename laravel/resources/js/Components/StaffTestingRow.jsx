@@ -97,7 +97,7 @@ export default function StaffTestingRow({ record }) {
                                 status: next,
                                 previous_status: record.status,
                             }));
-                            form.patch(route("testing.update", record.id), {
+                            form.patch(route("testing.update", record.id, false), {
                                 preserveScroll: true,
                             });
                         }}

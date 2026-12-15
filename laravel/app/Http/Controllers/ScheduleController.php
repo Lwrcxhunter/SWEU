@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Appointment;
+use App\Models\CounselorSchedule;
 use App\Models\ScheduleEvent;
+use App\Services\CounselorAvailability;
 use App\Support\Ids;
+use App\Support\Views;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,7 +30,8 @@ class ScheduleController extends Controller
         $date = Carbon::parse($data['date'] ?? today(config('app.timezone'))->toDateString(), config('app.timezone'))->startOfDay();
         $types = $data['types'] ?? self::TYPES;
         $bounds = $this->bounds($view, $date);
-        $events = ScheduleEvent::forCounselor(Ids::object($request->user()->id))
+        $counselorId = Ids::object($request->user()->id);
+        $events = ScheduleEvent::forCounselor($counselorId)
             ->whereIn('type', $types)
             ->where('start_at', '>=', $bounds[0])
             ->where('start_at', '<', $bounds[1])
@@ -35,7 +40,7 @@ class ScheduleController extends Controller
 
         $miniStart = $date->copy()->startOfMonth()->startOfWeek(Carbon::SUNDAY);
         $miniEnd = $date->copy()->endOfMonth()->endOfWeek(Carbon::SUNDAY);
-        $miniEvents = ScheduleEvent::forCounselor(Ids::object($request->user()->id))
+        $miniEvents = ScheduleEvent::forCounselor($counselorId)
             ->whereIn('type', $types)
             ->where('start_at', '>=', $miniStart)
             ->where('start_at', '<', $miniEnd)
@@ -45,15 +50,63 @@ class ScheduleController extends Controller
             ->countBy()
             ->all();
 
+        // Include counselor's real active appointments inside the selected range & mini-calendar
+        $appointmentEvents = collect();
+        if (in_array('appointment', $types, true)) {
+            $apptsInMini = Appointment::where('counselor_id', $counselorId)
+                ->whereIn('status', CounselorAvailability::ACTIVE_STATUSES)
+                ->whereBetween('scheduled_date', [$miniStart->toDateString(), $miniEnd->toDateString()])
+                ->get(['scheduled_date']);
+            foreach ($apptsInMini as $ap) {
+                if ($ap->scheduled_date) {
+                    $eventCounts[$ap->scheduled_date] = ($eventCounts[$ap->scheduled_date] ?? 0) + 1;
+                }
+            }
+
+            $apptsInRange = Appointment::where('counselor_id', $counselorId)
+                ->whereIn('status', CounselorAvailability::ACTIVE_STATUSES)
+                ->whereBetween('scheduled_date', [$bounds[0]->toDateString(), $bounds[1]->copy()->subSecond()->toDateString()])
+                ->orderBy('scheduled_date')
+                ->orderBy('scheduled_time')
+                ->get();
+
+            $hydratedAppts = Views::appointments($apptsInRange->all());
+            $tz = config('app.timezone');
+            $appointmentEvents = collect($hydratedAppts)->map(function (array $ap) use ($tz) {
+                $time = $ap['scheduled_time'] ?: '08:00';
+                $start = Carbon::parse($ap['scheduled_date'].' '.$time, $tz);
+                $end = $start->copy()->addMinutes(30);
+
+                return (object) [
+                    'id' => 'appt-'.$ap['id'],
+                    'title' => 'Counseling: '.($ap['student']['full_name'] ?? 'Student'),
+                    'type' => 'appointment',
+                    'start_at' => $start,
+                    'end_at' => $end,
+                    'location' => ($ap['channel'] ?? '') === 'virtual' ? 'Virtual (Online)' : 'SWEU Guidance Office',
+                ];
+            });
+        }
+
+        $mergedEvents = $events->concat($appointmentEvents)->sortBy('start_at')->values();
+
+        $savedSchedule = CounselorSchedule::where('counselor_id', $counselorId)->first();
+        $counselorSchedule = [
+            'availability' => $savedSchedule?->availability ?? [],
+            'classSchedule' => $savedSchedule?->classSchedule ?? [],
+            'leaves' => $savedSchedule?->leaves ?? [],
+        ];
+
         return Inertia::render('Schedule', [
             'view' => $view,
             'date' => $date->toDateString(),
             'label' => $this->label($view, $date),
             'filters' => ['types' => $types],
-            'events' => $view === 'day' ? $events->map(fn (ScheduleEvent $event) => $this->dayEvent($event))->values()->all() : [],
-            'groups' => $view === 'week' ? $this->weekGroups($events, $date) : ($view === 'month' ? $this->monthGroups($events, $date) : []),
+            'events' => $view === 'day' ? $mergedEvents->map(fn ($event) => $this->dayEvent($event))->values()->all() : [],
+            'groups' => $view === 'week' ? $this->weekGroups($mergedEvents, $date) : ($view === 'month' ? $this->monthGroups($mergedEvents, $date) : []),
             'miniCalendar' => $this->miniCalendar($date, $eventCounts),
             'counts' => $this->counts($request->user()->id),
+            'counselorSchedule' => $counselorSchedule,
         ]);
     }
 
@@ -61,10 +114,12 @@ class ScheduleController extends Controller
     {
         if ($view === 'week') {
             $start = $date->copy()->startOfWeek(self::WEEK_STARTS_ON);
+
             return [$start, $start->copy()->addWeek()];
         }
         if ($view === 'month') {
             $start = $date->copy()->startOfMonth()->startOfWeek(self::WEEK_STARTS_ON);
+
             return [$start, $date->copy()->endOfMonth()->endOfWeek(self::WEEK_STARTS_ON)->addSecond()];
         }
 
@@ -80,9 +135,10 @@ class ScheduleController extends Controller
         };
     }
 
-    private function dayEvent(ScheduleEvent $event): array
+    private function dayEvent($event): array
     {
         $timezone = config('app.timezone');
+
         return [
             'id' => (string) $event->id,
             'title' => $event->title,
@@ -93,7 +149,7 @@ class ScheduleController extends Controller
         ];
     }
 
-    private function compactEvent(ScheduleEvent $event): array
+    private function compactEvent($event): array
     {
         return [
             'id' => (string) $event->id,
@@ -109,15 +165,16 @@ class ScheduleController extends Controller
         $groups = [];
         for ($offset = 0; $offset < 7; $offset++) {
             $day = $start->copy()->addDays($offset);
-            $dayEvents = $events->filter(fn (ScheduleEvent $event) => $event->start_at->setTimezone(config('app.timezone'))->isSameDay($day));
+            $dayEvents = $events->filter(fn ($event) => $event->start_at->setTimezone(config('app.timezone'))->isSameDay($day));
             if ($offset < 5 || $dayEvents->isNotEmpty()) {
                 $groups[] = [
                     'label' => $day->format('l'),
                     'date' => $day->toDateString(),
-                    'events' => $dayEvents->map(fn (ScheduleEvent $event) => $this->compactEvent($event))->values()->all(),
+                    'events' => $dayEvents->map(fn ($event) => $this->compactEvent($event))->values()->all(),
                 ];
             }
         }
+
         return $groups;
     }
 
@@ -131,6 +188,7 @@ class ScheduleController extends Controller
             $weekEnd = $start->copy()->addDays(6);
             $weekEvents = $events->filter(function (ScheduleEvent $event) use ($start, $weekEnd) {
                 $eventDate = $event->start_at->setTimezone(config('app.timezone'))->toDateString();
+
                 return $eventDate >= $start->toDateString() && $eventDate <= $weekEnd->toDateString();
             });
             $groups[] = [
@@ -141,6 +199,7 @@ class ScheduleController extends Controller
             $start->addWeek();
             $week++;
         }
+
         return $groups;
     }
 
@@ -160,6 +219,7 @@ class ScheduleController extends Controller
             ];
             $start->addDay();
         }
+
         return ['month' => $date->format('F Y'), 'days' => $days];
     }
 

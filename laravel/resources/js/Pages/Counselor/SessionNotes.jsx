@@ -56,7 +56,7 @@ export default function SessionNotes({
         setSlotsError("");
         followUp.setData("scheduledTime", "");
         axios
-            .get(route("cases.follow-up-slots", caseRecord.id), {
+            .get(route("cases.follow-up-slots", caseRecord.id, false), {
                 params: { date: followUp.data.targetDate },
             })
             .then(({ data }) => {
@@ -86,7 +86,7 @@ export default function SessionNotes({
         setCaseSuccess("");
         followUp.clearErrors();
         try {
-            await axios.post(route(`cases.${action}`, caseRecord.id), payload);
+            await axios.post(route(`cases.${action}`, caseRecord.id, false), payload);
             setShowFollowUp(false);
             setCaseSuccess(
                 action === "close"
@@ -106,10 +106,9 @@ export default function SessionNotes({
         }
     };
     return (
-        <Office backgroundImage="/images/dashboardbg.png"
+        <Office
             title="Session notes"
-            eyebrow="Counseling case"
-            description="Record observations and next steps for this confidential student session."
+            eyebrow={null}
         >
             <div className="grid gap-6 xl:grid-cols-[330px_1fr]">
                 <div className="space-y-6">
@@ -174,7 +173,7 @@ export default function SessionNotes({
                         className="space-y-6"
                         onSubmit={(e) => {
                             e.preventDefault();
-                            form.put(route("notes.store", appointment.id), {
+                            form.put(route("notes.store", appointment.id, false), {
                                 preserveScroll: true,
                                 onSuccess: (page) =>
                                     form.setData(

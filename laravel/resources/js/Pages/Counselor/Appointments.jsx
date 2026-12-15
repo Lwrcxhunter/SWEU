@@ -26,7 +26,7 @@ export default function Appointments({
             ...slot,
             title: "Available",
             color: "#DDEBE5",
-            textColor: "#315C52",
+            textColor: "#172B3A",
         })),
         ...appointments.map((appointment) => ({
             id: appointment.id,
@@ -35,7 +35,7 @@ export default function Appointments({
                 ? `${appointment.scheduled_date}T${appointment.scheduled_time}`
                 : appointment.scheduled_date,
             allDay: !appointment.scheduled_time,
-            color: "#315C52",
+            color: "#245D89",
             url: appointmentUrl(appointment),
         })),
     ];
@@ -100,7 +100,7 @@ export default function Appointments({
                                 tab: value,
                             })}
                             aria-current={tab === value ? "page" : undefined}
-                            className={`border-b-2 px-3 py-3 text-sm font-semibold ${tab === value ? "border-[#315C52] text-[#315C52]" : "border-transparent text-[#6D7974]"}`}
+                            className={`border-b-2 px-3 py-3 text-sm font-semibold ${tab === value ? "border-[#245D89] text-[#172B3A]" : "border-transparent text-[#5C7283]"}`}
                         >
                             {label}
                         </Link>
@@ -117,7 +117,7 @@ export default function Appointments({
                         ) : (
                             <div className="overflow-x-auto">
                                 <table className="w-full min-w-[640px] text-left text-sm">
-                                    <thead className="border-y border-[#E3E5DF] bg-[#F7F5EF]">
+                                    <thead className="border-y border-[#DCE6EE] bg-[#F3F6F9]">
                                         <tr>
                                             {[
                                                 "Date",
@@ -185,13 +185,13 @@ export default function Appointments({
                     </>
                 ) : (
                     <>
-                        <div className="mb-4 flex flex-wrap gap-4 text-xs text-[#315C52]">
+                        <div className="mb-4 flex flex-wrap gap-4 text-xs text-[#172B3A]">
                             <span className="flex items-center gap-2">
                                 <span className="h-3 w-3 rounded bg-[#DDEBE5]" />
                                 Available hours
                             </span>
                             <span className="flex items-center gap-2">
-                                <span className="h-3 w-3 rounded bg-[#315C52]" />
+                                <span className="h-3 w-3 rounded bg-[#245D89]" />
                                 Booked appointment
                             </span>
                             <span role="status">

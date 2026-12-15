@@ -35,6 +35,8 @@ class AppointmentRequest extends FormRequest
             'prior_consultation' => ['nullable', 'boolean'],
             'prior_consultation_details' => ['nullable', 'string', 'max:2000'],
             'additional_comments' => ['nullable', 'string', 'max:2000'],
+            'emotional_mood' => ['nullable', Rule::in(['positive', 'neutral', 'struggling', 'distressed'])],
+            'urgency_preference' => ['nullable', Rule::in(['asap', 'this_week', 'scheduled_fine'])],
             'signature' => ['nullable', 'string', 'max:200000'],
             'signature_data' => ['nullable', 'string', 'max:200000'],
             'signed_declaration' => ['nullable', 'boolean'],

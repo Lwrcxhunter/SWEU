@@ -13,7 +13,7 @@ export default function AppointmentActions({
     });
     const perform = (action) => {
         form.transform((data) => ({ ...data, action, version: item.version }));
-        form.patch(route("appointments.update", item.id), {
+        form.patch(route("appointments.update", item.id, false), {
             preserveScroll: true,
         });
     };

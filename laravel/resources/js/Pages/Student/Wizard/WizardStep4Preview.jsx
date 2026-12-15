@@ -1,6 +1,16 @@
 import { useState } from "react";
 import { Button } from "@/Components/Office";
-import { FileText, CheckCircle2, ChevronRight, Eye } from "lucide-react";
+import {
+    FileText,
+    CheckCircle2,
+    ChevronRight,
+    Eye,
+    Printer,
+} from "lucide-react";
+import {
+    getEmotionalCheckInMeta,
+    URGENCY_PREFERENCE_OPTIONS,
+} from "@/Support/guidanceConstants";
 
 function BukSUDocumentHeader() {
     return (
@@ -73,55 +83,44 @@ export default function WizardStep4Preview({
         ? `${profileForm.data.last_name}, ${profileForm.data.first_name} ${profileForm.data.middle_name || ""}`.trim()
         : clientFullName;
 
+    const moodMeta = getEmotionalCheckInMeta(
+        appointmentForm.data.emotional_mood,
+    );
+    const urgencyMeta = URGENCY_PREFERENCE_OPTIONS.find(
+        (u) => u.value === appointmentForm.data.urgency_preference,
+    );
+
+    const handlePrintDraft = () => {
+        setPageView("all");
+        setTimeout(() => window.print(), 100);
+    };
+
     return (
         <div className="space-y-6">
-            {/* Step Header Notice */}
-            <div className="bg-sky-50 border border-sky-200 rounded-xl p-4 text-xs text-sky-950 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
-                <div>
-                    <span className="font-semibold block text-sm text-sky-900">
-                        Step 4 of 4: Official 2-Page Document Preview
-                    </span>
-                    <p className="mt-0.5 text-slate-600">
-                        Review your completed counseling intake record across
-                        both official pages. Clicking &ldquo;Submit Appointment
-                        Request&rdquo; will register your session and prepare
-                        your downloadable 2-page PDF summary.
-                    </p>
-                </div>
-                <div className="inline-flex rounded-xl bg-white p-1 border border-sky-200/80 shadow-xs self-start md:self-auto shrink-0">
-                    <button
-                        type="button"
-                        onClick={() => setPageView("all")}
-                        className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
-                            pageView === "all"
-                                ? "bg-sky-600 text-white shadow-xs"
-                                : "text-slate-600 hover:text-sky-700 hover:bg-sky-50"
-                        }`}
-                    >
-                        Both Pages (Continuous)
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setPageView("page1")}
-                        className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
-                            pageView === "page1"
-                                ? "bg-sky-600 text-white shadow-xs"
-                                : "text-slate-600 hover:text-sky-700 hover:bg-sky-50"
-                        }`}
-                    >
-                        Page 1
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setPageView("page2")}
-                        className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
-                            pageView === "page2"
-                                ? "bg-sky-600 text-white shadow-xs"
-                                : "text-slate-600 hover:text-sky-700 hover:bg-sky-50"
-                        }`}
-                    >
-                        Page 2
-                    </button>
+            {/* Compact Preview Toolbar */}
+            <div className="print:hidden flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCE6EE] bg-white px-4 py-3 shadow-xs">
+                <span className="text-xs font-semibold text-[#172B3A]">
+                    Preview your intake form before submitting
+                </span>
+                <div className="inline-flex rounded-xl bg-[#F3F6F9] p-1">
+                    {[
+                        ["all", "Both pages"],
+                        ["page1", "Page 1"],
+                        ["page2", "Page 2"],
+                    ].map(([val, label]) => (
+                        <button
+                            key={val}
+                            type="button"
+                            onClick={() => setPageView(val)}
+                            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition ${
+                                pageView === val
+                                    ? "bg-[#245D89] text-white shadow-xs"
+                                    : "text-[#5C7283] hover:text-[#172B3A]"
+                            }`}
+                        >
+                            {label}
+                        </button>
+                    ))}
                 </div>
             </div>
 
@@ -139,7 +138,7 @@ export default function WizardStep4Preview({
 
                         {/* Section 01: Personal & Academic Details */}
                         <div className="mb-4">
-                            <div className="bg-emerald-50 border-l-4 border-emerald-900 rounded-r px-2.5 py-1 text-[11px] font-bold text-emerald-950 uppercase tracking-wider mb-2">
+                            <div className="bg-sky-50 border-l-4 border-sky-900 rounded-r px-2.5 py-1 text-[11px] font-bold text-sky-950 uppercase tracking-wider mb-2">
                                 01 / Personal &amp; Academic Details
                             </div>
                             <table className="w-full border-collapse border border-slate-200 text-[11px]">
@@ -224,7 +223,7 @@ export default function WizardStep4Preview({
 
                         {/* Section 02: Residential Address */}
                         <div className="mb-4">
-                            <div className="bg-emerald-50 border-l-4 border-emerald-900 rounded-r px-2.5 py-1 text-[11px] font-bold text-emerald-950 uppercase tracking-wider mb-2">
+                            <div className="bg-sky-50 border-l-4 border-sky-900 rounded-r px-2.5 py-1 text-[11px] font-bold text-sky-950 uppercase tracking-wider mb-2">
                                 02 / Residential Address
                             </div>
                             <table className="w-full border-collapse border border-slate-200 text-[11px]">
@@ -279,7 +278,7 @@ export default function WizardStep4Preview({
 
                         {/* Section 03: Emergency Contact */}
                         <div className="mb-4">
-                            <div className="bg-emerald-50 border-l-4 border-emerald-900 rounded-r px-2.5 py-1 text-[11px] font-bold text-emerald-950 uppercase tracking-wider mb-2">
+                            <div className="bg-sky-50 border-l-4 border-sky-900 rounded-r px-2.5 py-1 text-[11px] font-bold text-sky-950 uppercase tracking-wider mb-2">
                                 03 / Emergency Contact
                             </div>
                             <table className="w-full border-collapse border border-slate-200 text-[11px]">
@@ -319,7 +318,7 @@ export default function WizardStep4Preview({
 
                         {/* Section 04: Medical History & Substance Usage */}
                         <div className="mb-4">
-                            <div className="bg-emerald-50 border-l-4 border-emerald-900 rounded-r px-2.5 py-1 text-[11px] font-bold text-emerald-950 uppercase tracking-wider mb-2">
+                            <div className="bg-sky-50 border-l-4 border-sky-900 rounded-r px-2.5 py-1 text-[11px] font-bold text-sky-950 uppercase tracking-wider mb-2">
                                 04 / Medical History &amp; Substance Usage
                             </div>
                             <table className="w-full border-collapse border border-slate-200 text-[11px]">
@@ -501,7 +500,7 @@ export default function WizardStep4Preview({
 
                         {/* Section 05: Initial Visit Questionnaire & Appointment Details */}
                         <div className="mb-4">
-                            <div className="bg-emerald-50 border-l-4 border-emerald-900 rounded-r px-2.5 py-1 text-[11px] font-bold text-emerald-950 uppercase tracking-wider mb-2">
+                            <div className="bg-sky-50 border-l-4 border-sky-900 rounded-r px-2.5 py-1 text-[11px] font-bold text-sky-950 uppercase tracking-wider mb-2">
                                 05 / Initial Visit Questionnaire &amp;
                                 Appointment Details
                             </div>
@@ -544,6 +543,23 @@ export default function WizardStep4Preview({
                                             SUBMITTED / PENDING ASSIGNMENT
                                         </td>
                                     </tr>
+                                    {moodMeta && (
+                                        <tr>
+                                            <th className="border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 text-left font-semibold text-slate-600">
+                                                Emotional Check-In
+                                            </th>
+                                            <td className="border border-slate-200 px-2.5 py-1.5 text-slate-900 font-bold">
+                                                {moodMeta.label}
+                                            </td>
+                                            <th className="border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 text-left font-semibold text-slate-600">
+                                                Support Priority
+                                            </th>
+                                            <td className="border border-slate-200 px-2.5 py-1.5 text-slate-900 font-semibold">
+                                                {moodMeta.priorityLabel}
+                                                {urgencyMeta ? ` · ${urgencyMeta.label}` : ""}
+                                            </td>
+                                        </tr>
+                                    )}
                                     <tr>
                                         <th className="border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 text-left font-semibold text-slate-600">
                                             Reason for Initial Visit
@@ -626,7 +642,7 @@ export default function WizardStep4Preview({
                         {/* Anchored Bottom Block of Page 2 */}
                         <div className="mt-auto pt-4">
                             {/* Sworn Truthfulness Statement */}
-                            <div className="border border-dashed border-emerald-800/60 bg-emerald-50/30 p-3 text-[11px] rounded-lg leading-relaxed text-slate-800 mb-6">
+                            <div className="border border-dashed border-sky-800/60 bg-sky-50/40 p-3 text-[11px] rounded-lg leading-relaxed text-slate-800 mb-6">
                                 <strong className="block text-emerald-950 font-bold mb-0.5">
                                     Sworn Truthfulness Statement:
                                 </strong>
@@ -705,20 +721,31 @@ export default function WizardStep4Preview({
             ))}
 
             {/* Actions Bar */}
-            <div className="flex justify-between items-center pt-4 border-t border-slate-200">
+            <div className="print:hidden flex flex-wrap justify-between items-center gap-3 pt-4 border-t border-slate-200">
                 <Button secondary type="button" onClick={onBack}>
                     &larr; Back to Signature
                 </Button>
-                <Button
-                    type="button"
-                    loading={appointmentForm.processing}
-                    disabled={appointmentForm.processing}
-                    onClick={onSubmit}
-                    className="bg-sky-600 hover:bg-sky-700 text-white px-8 py-3 text-sm font-bold shadow-md flex items-center gap-2"
-                >
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Submit Appointment Request</span>
-                </Button>
+                <div className="flex flex-wrap items-center gap-2.5">
+                    <Button
+                        secondary
+                        type="button"
+                        onClick={handlePrintDraft}
+                        className="flex items-center gap-2"
+                    >
+                        <Printer className="w-4 h-4" />
+                        <span>Print / Save Draft PDF</span>
+                    </Button>
+                    <Button
+                        type="button"
+                        loading={appointmentForm.processing}
+                        disabled={appointmentForm.processing}
+                        onClick={onSubmit}
+                        className="!bg-[#245D89] hover:!bg-[#1C4A6E] text-white px-7 py-2.5 text-sm font-semibold shadow-sm flex items-center gap-2"
+                    >
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Submit request</span>
+                    </Button>
+                </div>
             </div>
         </div>
     );

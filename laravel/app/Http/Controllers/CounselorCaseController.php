@@ -78,8 +78,12 @@ class CounselorCaseController extends Controller
             'student_name' => $appointment['student']['full_name'] ?? 'Unavailable account',
             'scheduled_date' => $appointment['scheduled_date'],
             'scheduled_time' => $appointment['scheduled_time'],
+            'channel' => $appointment['channel'] ?? 'face_to_face',
             'type' => $appointment['type'],
             'status' => $appointment['status'],
+            'priority' => $appointment['priority'] ?? 'normal',
+            'emotional_checkin' => $appointment['emotional_checkin'] ?? null,
+            'version' => (int) ($appointment['version'] ?? 1),
         ];
 
         $appointmentViews = collect(Views::appointments($appointments->all()))

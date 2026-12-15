@@ -2,6 +2,10 @@ import { useRef, useState } from "react";
 import ConfirmationModal from "@/Components/ConfirmationModal";
 import { Link, useForm } from "@inertiajs/react";
 import { Button, Errors, Field } from "@/Components/Office";
+import {
+    AppointmentProgress,
+    PriorityBadge,
+} from "@/Components/AppointmentProgress";
 import { formatSessionTime } from "@/Support/guidanceConstants";
 import {
     CalendarDays,
@@ -90,7 +94,7 @@ export default function StaffQueueCard({ item, counselors = [] }) {
         if (actionLock.current) return;
         actionLock.current = true;
         form.transform((data) => ({ ...data, action, version: item.version }));
-        form.patch(route("appointments.update", item.id), {
+        form.patch(route("appointments.update", item.id, false), {
             preserveScroll: true,
             onSuccess: () => {
                 setExpanded(false);
@@ -121,19 +125,32 @@ export default function StaffQueueCard({ item, counselors = [] }) {
         item.student?.full_name?.trim()?.charAt(0) || "S"
     ).toUpperCase();
 
+    const isUrgentPriority = !closed && item.priority === "urgent";
+    const isElevatedPriority = !closed && item.priority === "elevated";
+
     return (
         <article
             className={
                 "staff-appointment overflow-hidden rounded-2xl border bg-white shadow-sm shadow-sky-950/5 transition-all duration-200 " +
                 (expanded
                     ? "border-sky-400 ring-2 ring-sky-100 shadow-md"
-                    : "border-sky-100 hover:border-sky-200 hover:shadow-md")
+                    : isUrgentPriority
+                      ? "border-rose-300 ring-1 ring-rose-100 hover:border-rose-400 hover:shadow-md"
+                      : isElevatedPriority
+                        ? "border-amber-200 hover:border-amber-300 hover:shadow-md"
+                        : "border-sky-100 hover:border-sky-200 hover:shadow-md")
             }
             data-expanded={expanded}
         >
             <div className="grid items-center gap-4 p-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:p-5">
                 <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700 border border-sky-100 font-bold text-sm shadow-xs">
+                    <div
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border font-bold text-sm shadow-xs ${
+                            isUrgentPriority
+                                ? "bg-rose-50 text-rose-700 border-rose-200"
+                                : "bg-sky-50 text-sky-700 border-sky-100"
+                        }`}
+                    >
                         {studentInitial}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -142,6 +159,7 @@ export default function StaffQueueCard({ item, counselors = [] }) {
                                 {item.student?.full_name ||
                                     "Unavailable student account"}
                             </h3>
+                            <PriorityBadge priority={item.priority} />
                         </div>
                         <p className="mt-0.5 text-xs text-slate-500 font-medium">
                             <span className="font-semibold text-slate-700">

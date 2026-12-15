@@ -95,7 +95,7 @@ class AppointmentController extends Controller
 
         $isStudentOwner = $user->role === 'student' && Ids::same($user->id, $student->user_id);
         $isAssignedCounselor = $user->role === 'counselor' && Ids::same($user->id, $record->counselor_id);
-        $isStaffOrAdmin = in_array($user->role, ['staff', 'admin']);
+        $isStaffOrAdmin = in_array($user->role, ['staff', 'admin', 'super_admin']);
 
         abort_unless($isStudentOwner || $isAssignedCounselor || $isStaffOrAdmin, 403);
 

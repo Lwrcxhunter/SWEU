@@ -88,7 +88,7 @@ function TestingRow({ record, isStaff }) {
                                 status: next,
                                 previous_status: record.status,
                             }));
-                            form.patch(route("testing.update", record.id));
+                            form.patch(route("testing.update", record.id, false));
                         }}
                     >
                         Mark {next === "approved" ? "Approved" : "Completed"}
@@ -220,7 +220,7 @@ export default function RequestTesting({
                             className="space-y-4 text-xs"
                             onSubmit={(e) => {
                                 e.preventDefault();
-                                form.post(route("testing.store"), {
+                                form.post(route("testing.store", {}, false), {
                                     onSuccess: () => {
                                         form.reset("details", "student_count");
                                         if (isStaff) setShowForm(false);

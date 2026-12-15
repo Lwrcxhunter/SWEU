@@ -53,7 +53,9 @@ export default function AuthenticatedLayout({
 
     return (
         <div
-            className="min-h-screen text-[#315C52] font-sans antialiased"
+            className={`min-h-screen font-sans antialiased ${
+                !backgroundImage ? "sweu-canvas text-[#172B3A]" : "text-[#172B3A]"
+            }`}
             style={
                 backgroundImage
                     ? {
@@ -63,7 +65,7 @@ export default function AuthenticatedLayout({
                           backgroundRepeat: "no-repeat",
                           backgroundAttachment: "fixed",
                       }
-                    : { backgroundColor: "#F7F5EF" }
+                    : undefined
             }
         >
             <Head title={title} />
@@ -81,25 +83,25 @@ export default function AuthenticatedLayout({
                 />
 
                 {/* Main Content Area */}
-                <main className="workspace-main flex-1 mx-auto w-full max-w-[1440px] px-4 py-4 sm:px-6 sm:py-5 lg:px-7">
+                <main className="workspace-main flex-1 mx-auto w-full max-w-[1280px] px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
                     {hero ? (
                         hero
                     ) : (
                         (title || eyebrow || action) && (
-                            <div className="mb-7 flex flex-col items-start justify-between gap-5 md:flex-row md:items-center">
-                                <div className="max-w-3xl space-y-1">
+                            <div className="mb-6 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+                                <div className="max-w-2xl space-y-1">
                                     {eyebrow && (
-                                        <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7398B4]">
+                                        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C7283]">
                                             {eyebrow}
                                         </span>
                                     )}
                                     {title && (
-                                        <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#315C52] md:text-[30px]">
+                                        <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#172B3A] md:text-[28px]">
                                             {title}
                                         </h1>
                                     )}
                                     {description && (
-                                        <p className="text-sm leading-relaxed text-[#7398B4]">
+                                        <p className="text-sm leading-relaxed text-[#5C7283]">
                                             {description}
                                         </p>
                                     )}

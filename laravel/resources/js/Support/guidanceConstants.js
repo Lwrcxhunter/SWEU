@@ -64,6 +64,81 @@ export const MARITAL_STATUS_OPTIONS = [
 
 export const YEAR_LEVEL_OPTIONS = ["1", "2", "3", "4"];
 
+export const EMOTIONAL_CHECKIN_OPTIONS = [
+    {
+        value: "positive",
+        level: 1,
+        label: "Doing Okay / Positive",
+        shortLabel: "Doing Okay",
+        priority: "routine",
+        priorityLabel: "Routine",
+        description:
+            "Routine check-in, academic or career guidance, or general inquiry.",
+        tone: "emerald",
+    },
+    {
+        value: "neutral",
+        level: 2,
+        label: "Neutral / Unsure",
+        shortLabel: "Neutral",
+        priority: "normal",
+        priorityLabel: "Standard",
+        description:
+            "Something is on my mind and I would like to talk it through soon.",
+        tone: "sky",
+    },
+    {
+        value: "struggling",
+        level: 3,
+        label: "Struggling / Heavy",
+        shortLabel: "Struggling",
+        priority: "elevated",
+        priorityLabel: "Elevated Priority",
+        description:
+            "Feeling sad, stressed, or finding it hard to cope with personal or academic matters.",
+        tone: "amber",
+    },
+    {
+        value: "distressed",
+        level: 4,
+        label: "Distressed / Need Urgent Support",
+        shortLabel: "Need Urgent Support",
+        priority: "urgent",
+        priorityLabel: "High Priority",
+        description:
+            "Feeling overwhelmed right now and need to speak with a counselor as soon as possible.",
+        tone: "rose",
+    },
+];
+
+export const URGENCY_PREFERENCE_OPTIONS = [
+    {
+        value: "asap",
+        label: "As soon as possible (Today / Tomorrow)",
+        description: "Flag for immediate counselor attention if a slot opens up.",
+    },
+    {
+        value: "this_week",
+        label: "Within this week",
+        description: "Prefer an appointment within the next few days.",
+    },
+    {
+        value: "scheduled_fine",
+        label: "My chosen schedule is fine",
+        description: "Proceed with my preferred date and time below.",
+    },
+];
+
+export function getEmotionalCheckInMeta(moodOrPriority) {
+    if (!moodOrPriority) return null;
+    return (
+        EMOTIONAL_CHECKIN_OPTIONS.find(
+            (opt) =>
+                opt.value === moodOrPriority || opt.priority === moodOrPriority,
+        ) || null
+    );
+}
+
 export function parseDateBadge(dateStr) {
     if (!dateStr) return null;
     try {

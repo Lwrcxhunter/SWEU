@@ -63,29 +63,23 @@ export default function Alerts({ alerts, filter = "all", counts = {} }) {
     return (
         <Office
             title="Notifications"
-            eyebrow="Communication Center"
-            description={
-                auth.user.preferences?.notification_refresh !== false
-                    ? "Appointment updates, session alerts, and official testing notices. Real-time updates active."
-                    : "Appointment updates, session alerts, and official testing notices."
-            }
+            eyebrow={null}
             action={
                 unreadTotal > 0 && (
                     <Button
                         secondary
                         loading={markingAll}
                         onClick={handleMarkAllRead}
-                        className="!bg-white/90 hover:!bg-white !text-sky-900 border-white/40 shadow-sm"
                     >
-                        <CheckCheck className="h-4 w-4 text-sky-700" />
-                        <span>Mark All as Read</span>
+                        <CheckCheck className="h-4 w-4 text-[#245D89]" />
+                        <span>Mark all read</span>
                     </Button>
                 )
             }
         >
-            <div className="space-y-6">
+            <div className="space-y-5">
                 {/* Filter Tabs and Quick Stats Bar */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-2.5 rounded-2xl border border-sky-100 shadow-sm">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-2 rounded-2xl border border-[#DCE6EE] shadow-xs">
                     <div className="flex flex-wrap items-center gap-1.5">
                         {tabs.map((tab) => {
                             const isActive = activeFilter === tab.key;
@@ -96,8 +90,8 @@ export default function Alerts({ alerts, filter = "all", counts = {} }) {
                                     onClick={() => handleFilterChange(tab.key)}
                                     className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                                         isActive
-                                            ? "bg-sky-600 text-white shadow-sm shadow-sky-600/20"
-                                            : "text-slate-600 hover:text-sky-800 hover:bg-sky-50"
+                                            ? "bg-[#245D89] text-white shadow-xs"
+                                            : "text-[#5C7283] hover:text-[#172B3A] hover:bg-[#EAF2F8]/70"
                                     }`}
                                 >
                                     <span>{tab.label}</span>
@@ -105,7 +99,7 @@ export default function Alerts({ alerts, filter = "all", counts = {} }) {
                                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                                             isActive
                                                 ? "bg-white/25 text-white"
-                                                : "bg-slate-100 text-slate-600"
+                                                : "bg-[#F3F6F9] text-[#5C7283]"
                                         }`}
                                     >
                                         {tab.count}
@@ -116,10 +110,10 @@ export default function Alerts({ alerts, filter = "all", counts = {} }) {
                     </div>
 
                     {unreadTotal > 0 && (
-                        <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500 font-medium px-2">
-                            <span className="h-2 w-2 rounded-full bg-sky-500 animate-pulse" />
+                        <div className="hidden sm:flex items-center gap-2 text-xs text-[#5C7283] font-medium px-2">
+                            <span className="h-2 w-2 rounded-full bg-[#3B7A57]" />
                             <span>
-                                {unreadTotal} unread notification{unreadTotal > 1 ? "s" : ""}
+                                {unreadTotal} unread
                             </span>
                         </div>
                     )}
@@ -148,13 +142,13 @@ export default function Alerts({ alerts, filter = "all", counts = {} }) {
                                     : "New notifications regarding your appointments and requests will appear here."
                             }
                             icon={
-                                activeFilter === "unread"
-                                    ? "✨"
-                                    : activeFilter === "appointment"
-                                    ? "📅"
-                                    : activeFilter === "testing"
-                                    ? "📝"
-                                    : "🔔"
+                                activeFilter === "appointment" ? (
+                                    <Calendar className="h-5 w-5" />
+                                ) : activeFilter === "testing" ? (
+                                    <ClipboardList className="h-5 w-5" />
+                                ) : (
+                                    <Bell className="h-5 w-5" />
+                                )
                             }
                             action={
                                 activeFilter !== "all" && (

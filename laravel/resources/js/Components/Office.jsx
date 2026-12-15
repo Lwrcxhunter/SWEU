@@ -1,5 +1,6 @@
 import { Head, Link, router } from "@inertiajs/react";
 import { useId } from "react";
+import { Inbox } from "lucide-react";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Brand } from "@/Components/Sidebar";
 
@@ -31,15 +32,15 @@ export default function Office({
 export function Card({ title, description, children, className = "" }) {
     return (
         <section
-            className={`office-card rounded-xl border border-[#DCE5DF] bg-[#FFFFFF] p-5 shadow-[0_8px_24px_rgba(49,92,82,0.06)] md:p-6 ${className}`}
+            className={`office-card rounded-2xl border border-[#DCE6EE] bg-white p-5 shadow-[0_6px_24px_rgba(23,43,58,0.04)] md:p-6 ${className}`}
         >
             {title && (
-                <h2 className="text-base font-semibold text-[#315C52]">
+                <h2 className="text-base font-bold text-[#172B3A]">
                     {title}
                 </h2>
             )}
             {description && (
-                <p className="mt-1 text-xs leading-5 text-[#7398B4]">
+                <p className="mt-1 text-xs leading-5 text-[#5C7283]">
                     {description}
                 </p>
             )}
@@ -143,9 +144,9 @@ export function Button({
             aria-busy={isBusy}
             className={`office-button ${secondary ? "office-button-secondary" : "office-button-primary"} ${
                 secondary
-                    ? "border border-[#DCE5DF] bg-white text-[#2F6693] hover:bg-[#DCEAF3] focus:ring-[#7398B4]/30"
-                    : "bg-[#2F6693] hover:bg-[#275887] text-white font-medium focus:ring-[#7398B4]/30"
-            } inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-150 shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+                    ? "border border-[#CFE0EE] bg-white text-[#245D89] hover:bg-[#EAF2F8] focus:ring-[#245D89]/25"
+                    : "bg-[#245D89] hover:bg-[#1C4A6E] text-white font-semibold focus:ring-[#245D89]/25"
+            } inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all duration-150 shadow-xs focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
             {...props}
         >
             {isBusy && (
@@ -200,13 +201,13 @@ export function Empty({
 }) {
     return (
         <div
-            className={`rounded-xl border border-dashed border-[#cbd9d0] bg-[#fffefa] px-6 py-10 text-center shadow-sm ${className}`}
+            className={`rounded-2xl border border-dashed border-[#CFE0EE] bg-[#F8FBFD] px-6 py-10 text-center ${className}`}
         >
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 border border-sky-100 text-xl text-sky-600">
-                {icon || "📋"}
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF2F8] text-[#245D89]">
+                {icon || <Inbox className="h-5 w-5" />}
             </div>
-            <h3 className="text-sm font-semibold text-slate-800">{title}</h3>
-            <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-slate-500">
+            <h3 className="text-sm font-semibold text-[#172B3A]">{title}</h3>
+            <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-[#5C7283]">
                 {children}
             </p>
             {action && <div className="mt-4">{action}</div>}

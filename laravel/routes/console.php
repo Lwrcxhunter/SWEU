@@ -28,6 +28,7 @@ Artisan::command('guidance:admin', function () {
 Artisan::command('guidance:demo', function () {
     $password = 'Password123!';
     $accounts = [
+        ['full_name' => 'Demo Super Admin', 'email' => 'superadmin@buksu.edu.ph', 'role' => 'super_admin'],
         ['full_name' => 'Demo Admin', 'email' => 'admin@buksu.edu.ph', 'role' => 'admin'],
         ['full_name' => 'Demo Staff', 'email' => 'staff@buksu.edu.ph', 'role' => 'staff'],
         ['full_name' => 'Demo Faculty', 'email' => 'faculty@buksu.edu.ph', 'role' => 'faculty'],

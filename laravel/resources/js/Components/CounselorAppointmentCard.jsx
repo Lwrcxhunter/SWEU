@@ -1,6 +1,10 @@
 import { Link, useForm } from "@inertiajs/react";
 import { useState } from "react";
 import { Button, Errors, Field, StatusBadge } from "@/Components/Office";
+import {
+    AppointmentProgress,
+    EmotionalCheckInBadge,
+} from "@/Components/AppointmentProgress";
 import { parseDateBadge, formatSessionTime } from "@/Support/guidanceConstants";
 import {
     Calendar,
@@ -10,15 +14,28 @@ import {
     CheckCircle2,
     CalendarClock,
     MapPin,
+    Video,
     AlertCircle,
     ChevronDown,
+    ChevronUp,
     User,
+    HeartPulse,
+    ClipboardList,
+    Flame,
 } from "lucide-react";
 
 export default function CounselorAppointmentCard({ item }) {
     const [isRescheduling, setIsRescheduling] = useState(false);
     const [isRequestingReassignment, setIsRequestingReassignment] =
         useState(false);
+    const [showStudentReview, setShowStudentReview] = useState(
+        item.priority === "urgent" &&
+            [
+                "assigned_pending_counselor",
+                "assigned",
+                "assigned_pending_accept",
+            ].includes(item.status),
+    );
     const form = useForm({
         counselor_id: "",
         scheduled_date: item.scheduled_date || "",
@@ -37,7 +54,7 @@ export default function CounselorAppointmentCard({ item }) {
             }
             return payload;
         });
-        form.patch(route("appointments.update", item.id), {
+        form.patch(route("appointments.update", item.id, false), {
             preserveScroll: true,
             onSuccess: () => {
                 setIsRequestingReassignment(false);
@@ -63,9 +80,54 @@ export default function CounselorAppointmentCard({ item }) {
             : item.student.college.code
         : null;
 
+    const isUrgentPriority = item.priority === "urgent";
+    const isElevatedPriority = item.priority === "elevated";
+    const checkIn = item.emotional_checkin;
+    const questionnaire = item.initial_visit_questionnaire;
+    const reviewProfile = item.student?.review_profile;
+
     return (
-        <div className="rounded-2xl border border-sky-100 bg-white p-5 shadow-xs transition-all hover:border-sky-200 hover:shadow-md">
+        <div
+            className={`rounded-2xl border bg-white p-5 shadow-xs transition-all hover:shadow-md ${
+                isUrgentPriority && !closed
+                    ? "border-rose-300 ring-1 ring-rose-100 hover:border-rose-400"
+                    : isElevatedPriority && !closed
+                      ? "border-amber-200 hover:border-amber-300"
+                      : "border-sky-100 hover:border-sky-200"
+            }`}
+        >
             <Errors errors={form.errors} />
+
+            {/* Priority Banner when Student Flagged Urgent / Elevated */}
+            {(isUrgentPriority || isElevatedPriority) && !closed && (
+                <div
+                    className={`mb-4 rounded-xl border px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 ${
+                        isUrgentPriority
+                            ? "border-rose-200 bg-rose-50/80 text-rose-950"
+                            : "border-amber-200 bg-amber-50/70 text-amber-950"
+                    }`}
+                >
+                    <div className="flex items-center gap-2 font-semibold">
+                        <Flame
+                            className={`h-4 w-4 shrink-0 ${
+                                isUrgentPriority
+                                    ? "text-rose-600"
+                                    : "text-amber-600"
+                            }`}
+                        />
+                        <span>
+                            {isUrgentPriority
+                                ? "High Priority Student Check-In — Consider prioritizing this session"
+                                : "Elevated Priority Check-In — Prompt review recommended"}
+                        </span>
+                    </div>
+                    {checkIn?.urgency_label && (
+                        <span className="text-[11px] font-bold opacity-85">
+                            Requested: {checkIn.urgency_label}
+                        </span>
+                    )}
+                </div>
+            )}
 
             {/* Top Bar: Date Badge + Student Info + Status */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-sky-100/70">
@@ -137,17 +199,183 @@ export default function CounselorAppointmentCard({ item }) {
                             )}
                             <span className="text-slate-300">•</span>
                             <span className="inline-flex items-center gap-1 text-slate-500">
-                                <MapPin className="w-3.5 h-3.5 text-sky-600" />
-                                <span>Guidance Office</span>
+                                {item.channel === "virtual" ? (
+                                    <Video className="w-3.5 h-3.5 text-sky-600" />
+                                ) : (
+                                    <MapPin className="w-3.5 h-3.5 text-sky-600" />
+                                )}
+                                <span>
+                                    {item.channel === "virtual"
+                                        ? "Virtual (Online)"
+                                        : "Face-to-Face (Guidance Office)"}
+                                </span>
                             </span>
                         </div>
                     </div>
                 </div>
 
-                <div className="self-start sm:self-center">
+                <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                    <EmotionalCheckInBadge checkIn={checkIn} />
                     <StatusBadge status={item.status} />
                 </div>
             </div>
+
+            {/* 4-Stage Handshake Progress */}
+            <div className="pt-2">
+                <AppointmentProgress status={item.status} compact />
+            </div>
+
+            {/* Expandable Student Info, Emotional Check-In & Questionnaire Review */}
+            {(questionnaire || reviewProfile || checkIn) && (
+                <div className="pt-2">
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setShowStudentReview((prev) => !prev)
+                        }
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 hover:text-sky-900 transition"
+                    >
+                        <ClipboardList className="w-3.5 h-3.5" />
+                        <span>
+                            {showStudentReview
+                                ? "Hide Student Intake & Check-In Summary"
+                                : "Review Student Info, Feeling & Visit Reason"}
+                        </span>
+                        {showStudentReview ? (
+                            <ChevronUp className="w-3.5 h-3.5" />
+                        ) : (
+                            <ChevronDown className="w-3.5 h-3.5" />
+                        )}
+                    </button>
+
+                    {showStudentReview && (
+                        <div className="mt-3 rounded-xl border border-sky-100 bg-slate-50/70 p-4 space-y-3 text-xs">
+                            {checkIn && (
+                                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80">
+                                    <span className="font-bold text-slate-700">
+                                        Student Emotional Check-In:
+                                    </span>
+                                    <EmotionalCheckInBadge
+                                        checkIn={checkIn}
+                                        showUrgency
+                                    />
+                                </div>
+                            )}
+
+                            {questionnaire && (
+                                <div className="grid gap-3 md:grid-cols-2">
+                                    <div className="md:col-span-2">
+                                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                            Reason for Visit
+                                        </span>
+                                        <p className="mt-0.5 text-slate-800 leading-relaxed font-medium">
+                                            {questionnaire.reason ||
+                                                "Not specified"}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                            Session Expectations
+                                        </span>
+                                        <p className="mt-0.5 text-slate-700">
+                                            {questionnaire.expectations ||
+                                                "Not specified"}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                            Sleep &amp; Prior Consultation
+                                        </span>
+                                        <p className="mt-0.5 text-slate-700">
+                                            Sleep:{" "}
+                                            <strong>
+                                                {questionnaire.average_sleep ||
+                                                    "N/A"}
+                                            </strong>{" "}
+                                            · Prior consultation:{" "}
+                                            <strong>
+                                                {questionnaire.prior_consultation
+                                                    ? `Yes${questionnaire.prior_consultation_details ? ` (${questionnaire.prior_consultation_details})` : ""}`
+                                                    : "No"}
+                                            </strong>
+                                        </p>
+                                    </div>
+                                    {questionnaire.additional_comments && (
+                                        <div className="md:col-span-2">
+                                            <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                                Additional Notes
+                                            </span>
+                                            <p className="mt-0.5 text-slate-700">
+                                                {
+                                                    questionnaire.additional_comments
+                                                }
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            <div className="pt-2.5 border-t border-slate-200/80 grid gap-3 sm:grid-cols-2">
+                                <div>
+                                    <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                        <User className="h-3 w-3" />
+                                        Student Profile &amp; Emergency Contact
+                                    </span>
+                                    <p className="mt-1 text-slate-700">
+                                        {reviewProfile?.program
+                                            ? `${reviewProfile.program} · `
+                                            : ""}
+                                        Phone:{" "}
+                                        <strong>
+                                            {item.student?.phone_number || "—"}
+                                        </strong>
+                                    </p>
+                                    {item.student?.emergency_contact?.name && (
+                                        <p className="mt-0.5 text-slate-600">
+                                            Emergency:{" "}
+                                            {
+                                                item.student.emergency_contact
+                                                    .name
+                                            }{" "}
+                                            (
+                                            {item.student.emergency_contact
+                                                .phone || "—"}
+                                            )
+                                        </p>
+                                    )}
+                                </div>
+                                {reviewProfile && (
+                                    <div>
+                                        <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                            <HeartPulse className="h-3 w-3" />
+                                            Medical Highlights
+                                        </span>
+                                        <p className="mt-1 text-slate-700">
+                                            Conditions:{" "}
+                                            <strong>
+                                                {reviewProfile
+                                                    .medical_conditions
+                                                    ?.length > 0
+                                                    ? reviewProfile.medical_conditions.join(
+                                                          ", ",
+                                                      )
+                                                    : "None disclosed"}
+                                            </strong>
+                                        </p>
+                                        {reviewProfile.on_prescription_meds && (
+                                            <p className="mt-0.5 text-amber-800 font-medium">
+                                                Prescription meds:{" "}
+                                                {reviewProfile.current_meds_specify ||
+                                                    "Yes"}
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )}
 
             {/* Middle Section: Confirmation Status & Onboarding Notes */}
             <div className="py-3.5 space-y-2.5">

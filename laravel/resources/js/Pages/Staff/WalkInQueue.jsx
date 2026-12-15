@@ -129,6 +129,7 @@ export default function WalkInQueue({
 
     const stages = [
         ["all", "All appointments", metrics.queue_total],
+        ["priority", "Priority Scheduling", metrics.priority_count],
         ["unassigned", "Needs assignment", metrics.unassigned_count],
         ["waiting", "Awaiting counselor", metrics.waiting_count],
         ["student", "Awaiting student", metrics.student_count],
@@ -148,7 +149,7 @@ export default function WalkInQueue({
                         onClick={refresh}
                         disabled={busy}
                         aria-label="Refresh staff workspace"
-                        className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/15 px-4 py-2.5 text-xs md:text-sm font-semibold text-white backdrop-blur-md shadow-sm hover:bg-white/25 hover:border-white/40 active:scale-[0.98] transition-all disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-xl border border-[#CFE0EE] bg-white px-4 py-2 text-xs font-semibold text-[#245D89] shadow-xs hover:bg-[#EAF2F8] active:scale-[0.98] transition-all disabled:opacity-50"
                     >
                         <RefreshCw
                             size={16}
@@ -193,6 +194,34 @@ export default function WalkInQueue({
                             <ArrowRight size={14} />
                         </Link>
                     </div>
+
+                    {(metrics.priority_count ?? 0) > 0 &&
+                        filters.stage !== "priority" && (
+                            <div className="rounded-2xl border border-rose-200 bg-rose-50/80 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                                <div className="text-xs text-rose-950">
+                                    <span className="font-bold block text-sm text-rose-900">
+                                        {metrics.priority_count} Priority
+                                        Scheduling Request
+                                        {metrics.priority_count > 1 ? "s" : ""}{" "}
+                                        Active
+                                    </span>
+                                    <span className="text-rose-900/85">
+                                        Match these requests to an available
+                                        college counselor promptly.
+                                    </span>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        navigate({ stage: "priority" })
+                                    }
+                                    className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-rose-700 transition shrink-0"
+                                >
+                                    <span>View Priority Requests</span>
+                                    <ArrowRight size={14} />
+                                </button>
+                            </div>
+                        )}
 
                     {/* Filter Card */}
                     <div className="staff-filters overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-sm shadow-sky-950/5">
@@ -269,8 +298,8 @@ export default function WalkInQueue({
                                     className={
                                         "inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs md:text-sm font-semibold transition-all duration-150 active:scale-[0.98] " +
                                         (filters.stage === stage
-                                            ? "bg-sky-600 text-white shadow-sm shadow-sky-600/25"
-                                            : "bg-white text-slate-600 border border-slate-200/80 hover:bg-sky-50 hover:text-sky-800 hover:border-sky-200")
+                                            ? "bg-[#245D89] text-white shadow-xs"
+                                            : "bg-white text-[#5C7283] border border-[#DCE6EE] hover:bg-[#EAF2F8]/70 hover:text-[#172B3A]")
                                     }
                                 >
                                     {label}

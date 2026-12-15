@@ -20,6 +20,10 @@ import {
 } from "lucide-react";
 import { parseDateBadge, formatSessionTime } from "@/Support/guidanceConstants";
 import ConfirmationModal from "@/Components/ConfirmationModal";
+import {
+    AppointmentProgress,
+    EmotionalCheckInBadge,
+} from "@/Components/AppointmentProgress";
 import FollowUpBanner from "./FollowUpBanner";
 
 function ChannelBadge({ channel }) {
@@ -40,6 +44,7 @@ export default function BookAppointment({
     hasIntake,
     followUps = [],
 }) {
+    const [tab, setTab] = useState("active");
     const [reschedulingId, setReschedulingId] = useState(null);
     const [confirmation, setConfirmation] = useState(null);
     const [processingAction, setProcessingAction] = useState(false);
@@ -71,7 +76,7 @@ export default function BookAppointment({
         setActionErrors({});
         const { appointment, action } = confirmation;
         router.patch(
-            route("appointments.update", appointment.id),
+            route("appointments.update", appointment.id, false),
             { action, version: appointment.version },
             {
                 preserveScroll: true,
@@ -88,7 +93,7 @@ export default function BookAppointment({
     const handleRescheduleSubmit = (e, appointment) => {
         e.preventDefault();
         rescheduleForm.setData("version", appointment.version);
-        rescheduleForm.patch(route("appointments.update", appointment.id), {
+        rescheduleForm.patch(route("appointments.update", appointment.id, false), {
             preserveScroll: true,
             onSuccess: () => {
                 setReschedulingId(null);
@@ -97,27 +102,33 @@ export default function BookAppointment({
         });
     };
 
+    const allItems = appointments?.data || [];
+    const pastStatuses = ["completed", "cancelled", "declined_by_student"];
+    const activeItems = allItems.filter((a) => !pastStatuses.includes(a.status));
+    const pastItems = allItems.filter((a) => pastStatuses.includes(a.status));
+    const visibleItems =
+        tab === "active" ? activeItems : tab === "past" ? pastItems : allItems;
+
     return (
         <Office
-            title="My Counseling Appointments"
-            eyebrow="Student Appointments"
-            description="Manage your counseling sessions, review assigned counselor profiles, and track schedule confirmations."
+            title="Appointments"
+            eyebrow={null}
             action={
                 <div className="flex flex-wrap items-center gap-3">
                     {hasIntake ? (
                         <Link
                             href={route("appointments.request")}
-                            className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs font-bold text-sky-700 shadow-sm hover:bg-sky-50 transition"
+                            className="inline-flex items-center gap-2 rounded-xl bg-[#245D89] px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#1C4A6E] transition"
                         >
                             <Plus className="w-4 h-4" />
-                            Request a Session
+                            Book a session
                         </Link>
                     ) : (
                         <Link
                             href={route("personal-information.edit")}
-                            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-amber-600 transition"
+                            className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-amber-700 transition"
                         >
-                            Complete Profile to Book
+                            Complete profile
                         </Link>
                     )}
                 </div>
@@ -174,19 +185,41 @@ export default function BookAppointment({
                 </div>
             )}
 
-            <div className="px-10">
-                <div className="space-y-6">
-                    <div className="flex items-center justify-between border-b border-sky-100 pb-3">
-                        <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
-                            Recent Appointments &amp; Requests
-                        </h2>
-                        <span className="text-xs text-slate-500 font-medium">
-                            {appointments?.data?.length || 0} session(s) on
-                            record
-                        </span>
+            <div>
+                <div className="space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="inline-flex rounded-xl border border-[#DCE6EE] bg-white p-1 shadow-xs">
+                            {[
+                                ["active", "Active", activeItems.length],
+                                ["past", "Past", pastItems.length],
+                                ["all", "All", allItems.length],
+                            ].map(([key, label, count]) => (
+                                <button
+                                    key={key}
+                                    type="button"
+                                    onClick={() => setTab(key)}
+                                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                                        tab === key
+                                            ? "bg-[#245D89] text-white shadow-xs"
+                                            : "text-[#5C7283] hover:text-[#172B3A]"
+                                    }`}
+                                >
+                                    <span>{label}</span>
+                                    <span
+                                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                                            tab === key
+                                                ? "bg-white/20 text-white"
+                                                : "bg-[#F3F6F9] text-[#5C7283]"
+                                        }`}
+                                    >
+                                        {count}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
-                    {!appointments?.data.length ? (
+                    {!visibleItems.length ? (
                         <Card className="text-center py-12">
                             <div className="mx-auto w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center text-xl mb-3">
                                 <Calendar className="h-6 w-6" />
@@ -221,7 +254,7 @@ export default function BookAppointment({
                         </Card>
                     ) : (
                         <div className="space-y-4">
-                            {appointments.data.map((item) => {
+                            {visibleItems.map((item) => {
                                 const isPending =
                                     item.status === "pending_assignment" ||
                                     item.status === "pending";
@@ -276,7 +309,7 @@ export default function BookAppointment({
                                                 {/* Mini Calendar Date Badge */}
                                                 {dateInfo ? (
                                                     <div className="w-14 rounded-xl border border-sky-200/80 bg-white shadow-xs text-center overflow-hidden shrink-0">
-                                                        <div className="bg-sky-600 px-1 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                                                        <div className="bg-[#245D89] px-1 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                                                             {dateInfo.month}
                                                         </div>
                                                         <div className="py-0.5">
@@ -354,11 +387,21 @@ export default function BookAppointment({
                                                 </div>
                                             </div>
 
-                                            <div className="self-start sm:self-center">
+                                            <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                                                <EmotionalCheckInBadge
+                                                    checkIn={item.emotional_checkin}
+                                                />
                                                 <StatusBadge
                                                     status={item.status}
                                                 />
                                             </div>
+                                        </div>
+
+                                        {/* 4-Stage Booking Progress */}
+                                        <div className="pt-2">
+                                            <AppointmentProgress
+                                                status={item.status}
+                                            />
                                         </div>
 
                                         {/* Middle Section: Assigned Counselor Details / Notice */}

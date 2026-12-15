@@ -14,7 +14,7 @@ import {
 } from "recharts";
 import Office, { Button, Empty } from "@/Components/Office";
 
-const colors = ["#315C52", "#6F9D91", "#E8C98A", "#CFAF9A", "#B6C7BB"];
+const colors = ["#245D89", "#3B7A57", "#5C92BA", "#D97706", "#8FA8BA"];
 const label = (value) => (value || "Other").replaceAll("_", " ");
 
 function MetricCard({ title, value, note, children }) {
@@ -90,10 +90,9 @@ export default function Analytics({
     };
 
     return (
-        <Office backgroundImage="/images/dashboardbg.png"
+        <Office
             title="Analytics"
-            eyebrow="Counselor analytics"
-            description="View insights and trends from your counseling activities."
+            eyebrow={null}
         >
             <div className="mb-4 flex justify-end">
                 <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
@@ -157,7 +156,7 @@ export default function Analytics({
                     value={totalSessions}
                     note={`For ${from} through ${to}`}
                 >
-                    <span className="rounded-full bg-[#DDEBE5] px-2 py-1 text-[10px] text-[#315C52]">
+                    <span className="rounded-full bg-[#EAF2F8] px-2.5 py-1 text-[10px] font-semibold text-[#245D89]">
                         {metrics.followUpSessions || 0} follow-up
                     </span>
                 </MetricCard>
@@ -265,7 +264,7 @@ export default function Analytics({
                                     <Tooltip />
                                     <Bar
                                         dataKey="appointments"
-                                        fill="#315C52"
+                                        fill="#245D89"
                                         radius={[4, 4, 0, 0]}
                                         barSize={16}
                                     />
@@ -287,13 +286,13 @@ export default function Analytics({
                                     key={item.name}
                                     className="flex items-center justify-between border-b border-[#E3E5DF] pb-2 text-[11px]"
                                 >
-                                    <span className="flex gap-3 capitalize text-[#6D7974]">
-                                        <strong className="text-[#315C52]">
+                                    <span className="flex gap-3 capitalize text-[#5C7283]">
+                                        <strong className="text-[#245D89]">
                                             {index + 1}
                                         </strong>
                                         {item.name}
                                     </span>
-                                    <strong className="text-[#315C52]">
+                                    <strong className="text-[#172B3A]">
                                         {item.value}
                                     </strong>
                                 </li>
@@ -301,13 +300,13 @@ export default function Analytics({
                         </ol>
                     )}
                 </Panel>
-                <section className="flex min-h-[150px] items-center rounded-xl bg-[#F0EDE4] p-5">
+                <section className="flex min-h-[150px] items-center rounded-2xl border border-[#DCE6EE] bg-[#EAF2F8]/60 p-5">
                     <div>
-                        <p className="wellness-quote text-sm text-[#315C52]">
-                            “Progress isn't always visible, but it's always
+                        <p className="wellness-quote text-sm text-[#172B3A]">
+                            “Progress isn&apos;t always visible, but it&apos;s always
                             happening.”
                         </p>
-                        <p className="mt-3 text-xs text-[#6D7974]">
+                        <p className="mt-2 text-xs text-[#5C7283]">
                             Keep supporting each student with care.
                         </p>
                     </div>

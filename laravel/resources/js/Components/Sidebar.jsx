@@ -2,6 +2,7 @@ import { Link, usePage } from "@inertiajs/react";
 import {
     LayoutDashboard,
     Calendar,
+    CalendarPlus,
     IdCard,
     ClipboardList,
     Users,
@@ -15,34 +16,33 @@ import {
 export function Brand({ light = true }) {
     return (
         <div className="flex min-w-0 items-center gap-3">
-            <img
-                src="/images/sweu-logo.png"
-                alt="BukSU SWEU Logo"
-                className="h-14 w-14 object-contain drop-shadow-sm shrink-0"
-            />
+            <div
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full p-0.5 shadow-sm ${
+                    light
+                        ? "bg-white/95 ring-2 ring-white/20"
+                        : "bg-white ring-1 ring-slate-200"
+                }`}
+            >
+                <img
+                    src="/images/sweu-logo.png"
+                    alt="BukSU SWEU Logo"
+                    className="h-full w-full object-contain"
+                />
+            </div>
             <div className="min-w-0">
                 <div
-                    className={`text-[15px] font-bold tracking-tight leading-[1.15] ${
-                        light ? "text-white" : "text-slate-800"
+                    className={`text-[15px] font-bold tracking-tight leading-tight ${
+                        light ? "text-white" : "text-[#172B3A]"
                     }`}
                 >
-                    <span className="block">BukSU</span>
-                    <span
-                        className={
-                            light
-                                    ? "text-white font-semibold"
-                                    : "text-[#d8e8f2] font-semibold"
-                        }
-                    >
-                        Guidance
-                    </span>
+                    BukSU SWEU
                 </div>
                 <div
-                    className={`mt-1 text-[9px] font-medium leading-[1.2] ${
-                        light ? "text-white" : "text-slate-500"
+                    className={`mt-0.5 text-[11px] font-medium leading-tight truncate ${
+                        light ? "text-sky-200/80" : "text-[#5C7283]"
                     }`}
                 >
-                    Student Welfare and Engagement Unit
+                    Guidance Services
                 </div>
             </div>
         </div>
@@ -80,7 +80,9 @@ export default function Sidebar({ auth, menu, setMenu }) {
                 active:
                     route().current("counselor.cases.index") &&
                     ["", "schedule", "history"].includes(
-                        new URLSearchParams(url.split("?")[1] || "").get("tab") || "",
+                        new URLSearchParams(url.split("?")[1] || "").get(
+                            "tab",
+                        ) || "",
                     ),
             });
             navItems.push({
@@ -118,12 +120,26 @@ export default function Sidebar({ auth, menu, setMenu }) {
             icon: Calendar,
             active: route().current("queue.index") && calendarActive,
         });
-    } else if (role === "admin" && can("users.manage")) {
+    } else if (
+        (role === "admin" || role === "super_admin") &&
+        can("users.manage")
+    ) {
         navItems.push({
             name: "admin.index",
-            label: "People & Permissions",
+            label:
+                role === "super_admin"
+                    ? "Super Admin Console"
+                    : "Admin & Governance",
             icon: ShieldCheck,
         });
+        if (can("reports.view")) {
+            navItems.push({
+                name: "reports.index",
+                label: "Reports & Analytics",
+                ariaLabel: "Office reports",
+                icon: BarChart3,
+            });
+        }
     }
 
     // Student specific links
@@ -133,13 +149,20 @@ export default function Sidebar({ auth, menu, setMenu }) {
                 name: "appointments.index",
                 label: "Appointments",
                 icon: Calendar,
+                active:
+                    route().current("appointments.index") ||
+                    route().current("appointments.request"),
             });
         }
         if (can("intake.manage")) {
             navItems.push({
                 name: "personal-information.edit",
-                label: "Personal Information",
+                label: "Profile",
+                ariaLabel: "Personal Information",
                 icon: IdCard,
+                active:
+                    route().current("personal-information.edit") ||
+                    route().current("intake.edit"),
             });
         }
     }
@@ -177,7 +200,7 @@ export default function Sidebar({ auth, menu, setMenu }) {
             {/* Mobile Backdrop Overlay */}
             {menu && (
                 <div
-                    className="fixed inset-0 z-40 bg-[#102f2d]/55 backdrop-blur-xs lg:hidden transition-opacity"
+                    className="fixed inset-0 z-40 bg-[#0E2438]/55 backdrop-blur-xs lg:hidden transition-opacity"
                     onClick={() => setMenu(false)}
                     aria-hidden="true"
                 />
@@ -185,14 +208,20 @@ export default function Sidebar({ auth, menu, setMenu }) {
 
             {/* Sidebar Element */}
             <aside
-                className={`workspace-sidebar fixed inset-y-0 left-0 z-50 flex w-[224px] flex-col bg-[#2F6693] text-white transition-transform duration-200 ease-in-out lg:z-40 lg:h-dvh lg:translate-x-0 font-['Poppins'] ${
+                className={`workspace-sidebar fixed inset-y-0 left-0 z-50 flex w-[224px] flex-col overflow-hidden bg-gradient-to-b from-[#163854] via-[#1E4D73] to-[#1A4364] text-white border-r border-white/10 transition-transform duration-200 ease-in-out lg:z-40 lg:h-dvh lg:translate-x-0 font-['Poppins'] ${
                     menu
                         ? "translate-x-0 shadow-2xl"
                         : "-translate-x-full lg:translate-x-0"
                 }`}
             >
+                {/* Subtle atmospheric top glow */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-16 -left-16 h-48 w-48 rounded-full bg-sky-300/15 blur-2xl"
+                />
+
                 {/* Header / Brand */}
-                <div className="flex min-h-[104px] shrink-0 items-center justify-between border-b border-white/10 px-4 py-4">
+                <div className="relative flex shrink-0 items-center justify-between border-b border-white/10 px-4 py-5">
                     <Brand />
                     <button
                         type="button"
@@ -204,8 +233,29 @@ export default function Sidebar({ auth, menu, setMenu }) {
                     </button>
                 </div>
 
+                {/* Primary Quick CTA for Students (Jakob's Law) */}
+                {role === "student" && can("appointments.book") && (
+                    <div className="relative px-3.5 pt-4">
+                        <Link
+                            href={route("appointments.request")}
+                            onClick={() => setMenu(false)}
+                            className={`flex w-full items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition shadow-sm ${
+                                route().current("appointments.request")
+                                    ? "bg-[#3B7A57] text-white shadow-[#0E2438]/25"
+                                    : "bg-white/14 text-white border border-white/15 hover:bg-white/22 backdrop-blur-xs"
+                            }`}
+                        >
+                            <CalendarPlus className="h-4 w-4 shrink-0" />
+                            <span>Book a session</span>
+                        </Link>
+                    </div>
+                )}
+
                 {/* Scrollable Navigation */}
-                <div className="min-h-0 flex-1 overflow-y-auto px-3 py-5 scrollbar-none">
+                <div className="relative min-h-0 flex-1 overflow-y-auto px-3 py-4 scrollbar-none">
+                    <p className="px-3 pb-2 text-[10px] font-semibold tracking-wider text-sky-200/55 uppercase">
+                        Menu
+                    </p>
                     <nav aria-label="Main navigation" className="space-y-1">
                         {navItems.map((item) => {
                             const Icon = item.icon;
@@ -221,14 +271,25 @@ export default function Sidebar({ auth, menu, setMenu }) {
                                     aria-label={item.ariaLabel || item.label}
                                     aria-current={isActive ? "page" : undefined}
                                     onClick={() => setMenu(false)}
-                                    className={`workspace-nav-link flex items-center gap-2.5 rounded-lg px-3 py-3 text-[13px] font-medium transition ${
+                                    className={`workspace-nav-link group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition-all ${
                                         isActive
-                                            ? "bg-[#DCEAF3] text-[#2F6693] font-semibold shadow-md shadow-black/20 ring-1 ring-[#A9C3BA]"
-                                            : "text-white/70 hover:bg-white/10 hover:text-white"
+                                            ? "bg-white text-[#163854] font-semibold shadow-[0_6px_18px_rgba(8,24,38,0.22)]"
+                                            : "text-white/75 font-medium hover:bg-white/[0.08] hover:text-white"
                                     }`}
                                 >
+                                    {isActive && (
+                                        <span
+                                            aria-hidden="true"
+                                            className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#3B7A57]"
+                                        />
+                                    )}
                                     <Icon
-                                        className={`h-4 w-4 shrink-0 ${isActive ? "text-[#2F6693]" : "text-white/60"}`}
+                                        strokeWidth={isActive ? 2.1 : 1.75}
+                                        className={`h-[18px] w-[18px] shrink-0 transition ${
+                                            isActive
+                                                ? "text-[#245D89]"
+                                                : "text-sky-200/70 group-hover:text-white"
+                                        }`}
                                     />
                                     <span className="truncate">
                                         {item.label}
@@ -239,18 +300,18 @@ export default function Sidebar({ auth, menu, setMenu }) {
                     </nav>
                 </div>
 
-                {/* Footer with Role Pill & Anchored Sign Out */}
+                {/* Footer with Sign Out */}
                 <div
-                    className="shrink-0 border-t border-white/10 p-4"
+                    className="relative shrink-0 border-t border-white/10 bg-black/10 p-3"
                     data-testid="sidebar-signout"
                 >
                     <Link
-                        href={route("logout")}
+                        href={route("logout", {}, false)}
                         method="post"
                         as="button"
-                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-white/70 transition hover:bg-white/10 hover:text-white"
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-medium text-sky-100/80 transition hover:bg-white/[0.08] hover:text-white"
                     >
-                        <LogOut className="h-4 w-4 shrink-0 text-white/60" />
+                        <LogOut className="h-4 w-4 shrink-0 text-sky-200/75" />
                         <span>Sign out</span>
                     </Link>
                 </div>

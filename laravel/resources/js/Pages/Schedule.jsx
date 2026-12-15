@@ -1,48 +1,67 @@
-import { router } from "@inertiajs/react";
-import { Calendar, ChevronLeft, ChevronRight, Heart, Leaf } from "lucide-react";
+import { router, useForm } from "@inertiajs/react";
+import {
+    Calendar,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
+    Plus,
+    Trash2,
+    BookOpen,
+    CalendarOff,
+    SlidersHorizontal,
+    Save,
+    Sparkles,
+} from "lucide-react";
 import { useMemo, useState } from "react";
-import Office from "@/Components/Office";
+import Office, { Button, Card, Errors } from "@/Components/Office";
+
+const DAY_NAMES = [
+    { value: 1, label: "Monday" },
+    { value: 2, label: "Tuesday" },
+    { value: 3, label: "Wednesday" },
+    { value: 4, label: "Thursday" },
+    { value: 5, label: "Friday" },
+    { value: 6, label: "Saturday" },
+    { value: 0, label: "Sunday" },
+];
 
 const typeMeta = {
     appointment: {
         label: "Appointments",
-        bg: "#eaf6ee",
-        border: "#287a55",
-        text: "#15442f",
-        badge: "#ccead7",
+        bg: "#EAF2F8",
+        border: "#245D89",
+        text: "#172B3A",
     },
     meeting: {
         label: "Meetings",
-        bg: "#eaf3fa",
-        border: "#3b86c6",
-        text: "#1a466b",
-        badge: "#cfe3f6",
+        bg: "#EBF4EE",
+        border: "#3B7A57",
+        text: "#1D442F",
     },
     workshop: {
         label: "Workshops / Seminars",
-        bg: "#fef3e7",
-        border: "#df8632",
-        text: "#744011",
-        badge: "#fde3c7",
+        bg: "#FEF3E7",
+        border: "#D97706",
+        text: "#78350F",
     },
     case_conference: {
         label: "Case Conferences",
-        bg: "#f3edfa",
-        border: "#8c65cb",
-        text: "#462e73",
-        badge: "#e4d5f8",
+        bg: "#F3EDFA",
+        border: "#7C3AED",
+        text: "#4C1D95",
     },
     other: {
         label: "Other",
-        bg: "#f1f3f2",
-        border: "#6f827a",
-        text: "#333f3a",
-        badge: "#dde3e0",
+        bg: "#F3F6F9",
+        border: "#5C7283",
+        text: "#172B3A",
     },
 };
 
 const dateLabel = (value, options) =>
-    new Intl.DateTimeFormat("en-US", options).format(new Date(`${value}T12:00:00`));
+    new Intl.DateTimeFormat("en-US", options).format(
+        new Date(`${value}T12:00:00`),
+    );
 
 const timeLabel = (value) =>
     new Intl.DateTimeFormat("en-US", {
@@ -51,49 +70,57 @@ const timeLabel = (value) =>
         hour12: true,
     }).format(new Date(value));
 
-function MiniCalendar({ miniCalendar, date, onSelect }) {
+function MiniCalendar({ miniCalendar, onSelect }) {
     return (
-        <section className="rounded-2xl bg-cream p-5 shadow-[0_8px_28px_rgba(47,93,80,0.07)]">
-            <h2 className="text-sm font-bold text-sage-900">{miniCalendar.month}</h2>
-            <div className="mt-4 grid grid-cols-7 gap-y-2 text-center text-[10px] text-[#718078]">
+        <section className="rounded-2xl border border-[#DCE6EE] bg-white p-5 shadow-[0_6px_24px_rgba(23,43,58,0.04)]">
+            <h2 className="text-sm font-bold text-[#172B3A]">
+                {miniCalendar.month}
+            </h2>
+            <div className="mt-4 grid grid-cols-7 gap-y-2 text-center text-[10px] text-[#5C7283]">
                 {["S", "M", "T", "W", "T", "F", "S"].map((item, index) => (
                     <span key={`${item}-${index}`} className="font-semibold">
                         {item}
                     </span>
                 ))}
-                {miniCalendar.days.map((item) => (
-                    !item.inMonth ? <span key={item.date} className="h-8 w-8" /> : <button
-                        key={item.date}
-                        type="button"
-                        onClick={() => onSelect(item.date)}
-                        aria-label={`${dateLabel(item.date, { month: "long", day: "numeric", year: "numeric" })}${
-                            item.activityCount
-                                ? `, ${item.activityCount} activit${item.activityCount === 1 ? "y" : "ies"}`
-                                : ""
-                        }`}
-                        className={`relative mx-auto grid h-8 w-8 place-items-center rounded-full text-xs transition font-medium ${
-                            item.selected
-                                ? "bg-[#18453b] font-bold text-white shadow-sm ring-2 ring-[#18453b]/30 ring-offset-1"
-                                : item.isFull
-                                  ? "bg-[#d96b62] font-semibold text-white"
-                                  : item.activityCount > 0
-                                    ? "bg-[#315C52] font-semibold text-white"
-                                    : item.inMonth
-                                      ? "text-sage-900 hover:bg-sage-100"
-                                      : "text-[#c7cbc5]"
-                        }`}
-                    >
-                        {item.day}
-                    </button>
-                ))}
+                {miniCalendar.days.map((item) =>
+                    !item.inMonth ? (
+                        <span key={item.date} className="h-8 w-8" />
+                    ) : (
+                        <button
+                            key={item.date}
+                            type="button"
+                            onClick={() => onSelect(item.date)}
+                            aria-label={`${dateLabel(item.date, {
+                                month: "long",
+                                day: "numeric",
+                                year: "numeric",
+                            })}${
+                                item.activityCount
+                                    ? `, ${item.activityCount} activit${item.activityCount === 1 ? "y" : "ies"}`
+                                    : ""
+                            }`}
+                            className={`relative mx-auto grid h-8 w-8 place-items-center rounded-full text-xs transition font-medium ${
+                                item.selected
+                                    ? "bg-[#245D89] font-bold text-white shadow-xs ring-2 ring-[#245D89]/25 ring-offset-1"
+                                    : item.isFull
+                                      ? "bg-rose-600 font-semibold text-white"
+                                      : item.activityCount > 0
+                                        ? "bg-[#EAF2F8] font-bold text-[#245D89]"
+                                        : "text-[#172B3A] hover:bg-[#F3F6F9]"
+                            }`}
+                        >
+                            {item.day}
+                        </button>
+                    ),
+                )}
             </div>
-            <div className="mt-4 flex items-center gap-4 text-[10px] text-[#718078]">
+            <div className="mt-4 flex items-center gap-4 text-[10px] text-[#5C7283]">
                 <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-[#18453b]" />
+                    <span className="h-2 w-2 rounded-full bg-[#245D89]" />
                     Selected
                 </span>
                 <span className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-sage-600" />
+                    <span className="h-2 w-2 rounded-full bg-[#9BC1DC]" />
                     Has activities
                 </span>
             </div>
@@ -104,24 +131,24 @@ function MiniCalendar({ miniCalendar, date, onSelect }) {
 function Filters({ types, onChange }) {
     const allTypes = Object.keys(typeMeta);
     return (
-        <section className="rounded-2xl bg-cream p-5 shadow-[0_8px_28px_rgba(47,93,80,0.07)]">
+        <section className="rounded-2xl border border-[#DCE6EE] bg-white p-5 shadow-[0_6px_24px_rgba(23,43,58,0.04)]">
             <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-sage-900">Quick Filters</h2>
+                <h2 className="text-sm font-bold text-[#172B3A]">Filters</h2>
                 <button
                     type="button"
                     onClick={() => onChange(allTypes)}
-                    className="text-xs font-semibold text-sage-700 hover:text-sage-900 hover:underline"
+                    className="text-xs font-semibold text-[#245D89] hover:text-[#1C4A6E] hover:underline"
                 >
-                    Clear All
+                    Reset
                 </button>
             </div>
-            <div className="mt-4 space-y-3">
+            <div className="mt-4 space-y-2.5">
                 {Object.entries(typeMeta).map(([type, meta]) => {
                     const isChecked = types.includes(type);
                     return (
                         <label
                             key={type}
-                            className="flex cursor-pointer items-center gap-3 text-xs font-medium text-[#465a52] transition hover:text-sage-900"
+                            className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-[#172B3A]"
                         >
                             <input
                                 type="checkbox"
@@ -129,13 +156,15 @@ function Filters({ types, onChange }) {
                                 onChange={() =>
                                     onChange(
                                         isChecked
-                                            ? types.filter((item) => item !== type)
-                                            : [...types, type]
+                                            ? types.filter(
+                                                  (item) => item !== type,
+                                              )
+                                            : [...types, type],
                                     )
                                 }
-                                className="h-4 w-4 rounded border-[#cbd8d0] text-[#18453b] focus:ring-[#18453b]"
+                                className="h-4 w-4 rounded border-[#CFE0EE] text-[#245D89] focus:ring-[#245D89]"
                             />
-                            {meta.label}
+                            <span>{meta.label}</span>
                         </label>
                     );
                 })}
@@ -144,72 +173,54 @@ function Filters({ types, onChange }) {
     );
 }
 
-function WellnessCard() {
-    return (
-        <div className="relative mt-8 flex items-center justify-between overflow-hidden rounded-2xl bg-[#f4efe6] px-6 py-5 shadow-sm border border-[#ede5d8]">
-            <div className="flex items-center gap-4">
-                <div className="grid h-12 w-12 place-items-center rounded-full bg-[#e8dece]/60 text-2xl">
-                    🌿
-                </div>
-                <div>
-                    <h4 className="text-sm font-bold text-gray-800">Take care of yourself.</h4>
-                    <p className="text-xs text-gray-500">Your well-being matters too.</p>
-                </div>
-            </div>
-            <Heart className="h-6 w-6 text-[#18453b]" fill="currentColor" />
-        </div>
-    );
-}
-
-/**
- * DAY VIEW:
- * Displays schedule by time list for activities only (no blank time slots).
- * e.g., 8:00 AM – 9:00 AM : Counseling
- */
 function DayView({ events }) {
     if (!events.length) {
         return (
             <div className="py-16 text-center">
-                <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-sage-50 text-sage-600">
+                <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#EAF2F8] text-[#245D89]">
                     <Calendar className="h-6 w-6" />
                 </div>
-                <p className="mt-3 text-sm font-semibold text-sage-900">No activities scheduled</p>
-                <p className="mt-1 text-xs text-gray-500">There are no appointments or events for this day.</p>
+                <p className="mt-3 text-sm font-semibold text-[#172B3A]">
+                    No activities scheduled
+                </p>
+                <p className="mt-1 text-xs text-[#5C7283]">
+                    Your sessions and events for this day will appear here.
+                </p>
             </div>
         );
     }
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-3.5">
             {events.map((event) => {
                 const meta = typeMeta[event.type] || typeMeta.other;
                 const timeString = `${timeLabel(event.start)} – ${timeLabel(event.end)}`;
                 return (
                     <div
                         key={event.id}
-                        className="grid gap-3 sm:grid-cols-[140px_minmax(0,1fr)] sm:items-center"
+                        className="grid gap-2 sm:grid-cols-[140px_minmax(0,1fr)] sm:items-center"
                     >
-                        <span className="text-xs font-bold text-[#576b63] sm:text-right sm:pr-2">
+                        <span className="text-xs font-semibold text-[#5C7283] sm:text-right sm:pr-3">
                             {timeString}
                         </span>
                         <div
-                            className="rounded-xl px-5 py-4 shadow-[0_2px_8px_rgba(47,93,80,0.06)] transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                            className="rounded-xl px-4 py-3.5 shadow-xs transition hover:shadow-sm"
                             style={{
                                 backgroundColor: meta.bg,
-                                borderLeft: `5px solid ${meta.border}`,
+                                borderLeft: `4px solid ${meta.border}`,
                             }}
                         >
                             <p
-                                className="text-[11px] font-bold tracking-wide uppercase"
+                                className="text-[11px] font-bold uppercase tracking-wide"
                                 style={{ color: meta.border }}
                             >
                                 {timeString}
                             </p>
-                            <p className="mt-1 text-sm font-bold text-gray-900">
+                            <p className="mt-0.5 text-sm font-bold text-[#172B3A]">
                                 {event.title}
                             </p>
                             {event.location && (
-                                <p className="mt-1 text-xs text-gray-600">
+                                <p className="mt-0.5 text-xs text-[#5C7283]">
                                     {event.location}
                                 </p>
                             )}
@@ -221,38 +232,39 @@ function DayView({ events }) {
     );
 }
 
-/**
- * WEEK VIEW:
- * Displays the day of the week (Monday, Tuesday, Wednesday, Thursday, Friday).
- * Displays ONLY the name of the activity for each day (no time, no location).
- */
 function WeekView({ groups }) {
     return (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {groups.map((group) => (
                 <div
                     key={group.label}
-                    className="flex flex-col rounded-xl border border-[#e4ebe6] bg-[#fbfcfb] shadow-[0_2px_6px_rgba(47,93,80,0.04)]"
+                    className="flex flex-col rounded-xl border border-[#DCE6EE] bg-[#F8FBFD]"
                 >
-                    <div className="border-b border-[#e4ebe6] bg-[#f2f6f4] px-3.5 py-3 text-center">
-                        <h3 className="text-xs font-bold uppercase tracking-wider text-sage-900">
+                    <div className="border-b border-[#DCE6EE] bg-[#F3F6F9] px-3 py-2.5 text-center rounded-t-xl">
+                        <h3 className="text-xs font-bold text-[#172B3A]">
                             {group.label}
                         </h3>
-                        <p className="mt-0.5 text-[11px] font-medium text-gray-500">
-                            {group.date ? dateLabel(group.date, { month: "short", day: "numeric" }) : ""}
+                        <p className="mt-0.5 text-[11px] text-[#5C7283]">
+                            {group.date
+                                ? dateLabel(group.date, {
+                                      month: "short",
+                                      day: "numeric",
+                                  })
+                                : ""}
                         </p>
                     </div>
-                    <div className="flex-1 p-2.5 space-y-2 min-h-[160px]">
+                    <div className="flex-1 p-2.5 space-y-2 min-h-[150px]">
                         {group.events && group.events.length > 0 ? (
                             group.events.map((event) => {
-                                const meta = typeMeta[event.type] || typeMeta.other;
+                                const meta =
+                                    typeMeta[event.type] || typeMeta.other;
                                 return (
                                     <div
                                         key={event.id}
-                                        className="rounded-lg px-3 py-2.5 text-xs font-semibold leading-snug shadow-sm transition hover:shadow"
+                                        className="rounded-lg px-3 py-2 text-xs font-semibold leading-snug shadow-xs"
                                         style={{
                                             backgroundColor: meta.bg,
-                                            borderLeft: `4px solid ${meta.border}`,
+                                            borderLeft: `3px solid ${meta.border}`,
                                             color: meta.text,
                                         }}
                                     >
@@ -262,7 +274,7 @@ function WeekView({ groups }) {
                             })
                         ) : (
                             <div className="flex h-full items-center justify-center py-8">
-                                <p className="text-center text-[11px] text-gray-400">
+                                <p className="text-center text-[11px] text-slate-400">
                                     No activities
                                 </p>
                             </div>
@@ -274,47 +286,45 @@ function WeekView({ groups }) {
     );
 }
 
-/**
- * MONTH VIEW:
- * Displays by week: Week 1, Week 2, Week 3, Week 4.
- * Displays ONLY the activities in that week (no time, no day).
- * Broader overview as user zooms out.
- */
 function MonthView({ groups }) {
     return (
-        <div className="space-y-4">
+        <div className="space-y-3.5">
             {groups.map((group) => (
                 <div
                     key={group.label}
-                    className="rounded-xl border border-[#e4ebe6] bg-[#fbfcfb] p-4 shadow-[0_2px_8px_rgba(47,93,80,0.04)]"
+                    className="rounded-xl border border-[#DCE6EE] bg-[#F8FBFD] p-4"
                 >
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#e4ebe6] pb-2.5">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE6EE] pb-2">
                         <div className="flex items-center gap-2.5">
-                            <span className="rounded-md bg-[#18453b] px-3 py-1 text-xs font-bold text-white uppercase tracking-wider">
+                            <span className="rounded-lg bg-[#245D89] px-2.5 py-1 text-xs font-bold text-white">
                                 {group.label}
                             </span>
                             {group.range && (
-                                <span className="text-xs font-medium text-gray-500">
+                                <span className="text-xs font-medium text-[#5C7283]">
                                     {group.range}
                                 </span>
                             )}
                         </div>
-                        <span className="text-xs font-semibold text-sage-800">
-                            {group.events?.length || 0} {group.events?.length === 1 ? "activity" : "activities"}
+                        <span className="text-xs font-semibold text-[#5C7283]">
+                            {group.events?.length || 0}{" "}
+                            {group.events?.length === 1
+                                ? "activity"
+                                : "activities"}
                         </span>
                     </div>
 
                     {group.events && group.events.length > 0 ? (
-                        <div className="flex flex-wrap gap-2.5">
+                        <div className="flex flex-wrap gap-2">
                             {group.events.map((event) => {
-                                const meta = typeMeta[event.type] || typeMeta.other;
+                                const meta =
+                                    typeMeta[event.type] || typeMeta.other;
                                 return (
                                     <div
                                         key={event.id}
-                                        className="inline-flex items-center rounded-lg px-3.5 py-2 text-xs font-semibold shadow-sm transition hover:scale-[1.02]"
+                                        className="inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-semibold shadow-xs"
                                         style={{
                                             backgroundColor: meta.bg,
-                                            borderLeft: `4px solid ${meta.border}`,
+                                            borderLeft: `3px solid ${meta.border}`,
                                             color: meta.text,
                                         }}
                                     >
@@ -324,13 +334,435 @@ function MonthView({ groups }) {
                             })}
                         </div>
                     ) : (
-                        <p className="py-2 text-xs text-gray-400">
-                            No activities scheduled for this week
+                        <p className="py-1 text-xs text-slate-400">
+                            No activities scheduled
                         </p>
                     )}
                 </div>
             ))}
         </div>
+    );
+}
+
+function ScheduleSettings({ initialSchedule }) {
+    const form = useForm({
+        availability: initialSchedule?.availability || [],
+        classSchedule: initialSchedule?.classSchedule || [],
+        leaves: initialSchedule?.leaves || [],
+    });
+
+    const addAvailability = () => {
+        form.setData("availability", [
+            ...form.data.availability,
+            { dayOfWeek: 1, startTime: "08:00", endTime: "17:00" },
+        ]);
+    };
+
+    const applyStandardWeek = () => {
+        form.setData(
+            "availability",
+            [1, 2, 3, 4, 5].map((dayOfWeek) => ({
+                dayOfWeek,
+                startTime: "08:00",
+                endTime: "17:00",
+            })),
+        );
+    };
+
+    const updateAvailability = (index, field, value) => {
+        const next = form.data.availability.map((row, idx) =>
+            idx === index
+                ? {
+                      ...row,
+                      [field]: field === "dayOfWeek" ? Number(value) : value,
+                  }
+                : row,
+        );
+        form.setData("availability", next);
+    };
+
+    const removeAvailability = (index) => {
+        form.setData(
+            "availability",
+            form.data.availability.filter((_, idx) => idx !== index),
+        );
+    };
+
+    const addClassBlock = () => {
+        form.setData("classSchedule", [
+            ...form.data.classSchedule,
+            { dayOfWeek: 1, startTime: "13:00", endTime: "15:00", label: "" },
+        ]);
+    };
+
+    const updateClassBlock = (index, field, value) => {
+        const next = form.data.classSchedule.map((row, idx) =>
+            idx === index
+                ? {
+                      ...row,
+                      [field]: field === "dayOfWeek" ? Number(value) : value,
+                  }
+                : row,
+        );
+        form.setData("classSchedule", next);
+    };
+
+    const removeClassBlock = (index) => {
+        form.setData(
+            "classSchedule",
+            form.data.classSchedule.filter((_, idx) => idx !== index),
+        );
+    };
+
+    const addLeave = () => {
+        const today = new Date().toISOString().slice(0, 10);
+        form.setData("leaves", [
+            ...form.data.leaves,
+            {
+                startDateTime: `${today}T08:00`,
+                endDateTime: `${today}T17:00`,
+                type: "planned",
+                reason: "",
+            },
+        ]);
+    };
+
+    const updateLeave = (index, field, value) => {
+        const next = form.data.leaves.map((row, idx) =>
+            idx === index ? { ...row, [field]: value } : row,
+        );
+        form.setData("leaves", next);
+    };
+
+    const removeLeave = (index) => {
+        form.setData(
+            "leaves",
+            form.data.leaves.filter((_, idx) => idx !== index),
+        );
+    };
+
+    const handleSave = (e) => {
+        e.preventDefault();
+        form.put(route("counselor.schedule.update", {}, false), {
+            preserveScroll: true,
+        });
+    };
+
+    return (
+        <form onSubmit={handleSave} className="space-y-5 max-w-4xl">
+            <Errors errors={form.errors} />
+
+            {/* 1. Weekly Counseling Hours */}
+            <Card
+                title="Weekly counseling hours"
+                description="Staff can only assign student bookings inside these available windows."
+            >
+                <div className="space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={addAvailability}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE0EE] bg-[#F8FBFD] px-3 py-1.5 text-xs font-semibold text-[#245D89] transition hover:bg-[#EAF2F8]"
+                        >
+                            <Plus className="h-3.5 w-3.5" />
+                            <span>Add time window</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={applyStandardWeek}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#C5DFCE] bg-[#EBF4EE] px-3 py-1.5 text-xs font-semibold text-[#2E6245] transition hover:bg-[#DDEEE3]"
+                        >
+                            <Sparkles className="h-3.5 w-3.5" />
+                            <span>Preset: Mon–Fri, 8 AM – 5 PM</span>
+                        </button>
+                    </div>
+
+                    {form.data.availability.length === 0 ? (
+                        <p className="rounded-xl border border-dashed border-[#DCE6EE] bg-[#F8FBFD] px-4 py-5 text-center text-xs text-[#5C7283]">
+                            No custom hours configured yet. Click{" "}
+                            <strong>Preset: Mon–Fri</strong> or add a window
+                            above.
+                        </p>
+                    ) : (
+                        <div className="space-y-2.5">
+                            {form.data.availability.map((row, idx) => (
+                                <div
+                                    key={idx}
+                                    className="grid gap-2.5 rounded-xl border border-[#DCE6EE] bg-[#F8FBFD] p-3 sm:grid-cols-[1.2fr_1fr_1fr_auto] sm:items-center"
+                                >
+                                    <select
+                                        value={row.dayOfWeek}
+                                        onChange={(e) =>
+                                            updateAvailability(
+                                                idx,
+                                                "dayOfWeek",
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="control text-xs"
+                                    >
+                                        {DAY_NAMES.map((d) => (
+                                            <option
+                                                key={d.value}
+                                                value={d.value}
+                                            >
+                                                {d.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <input
+                                        type="time"
+                                        required
+                                        value={row.startTime}
+                                        onChange={(e) =>
+                                            updateAvailability(
+                                                idx,
+                                                "startTime",
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="control text-xs"
+                                    />
+                                    <input
+                                        type="time"
+                                        required
+                                        value={row.endTime}
+                                        onChange={(e) =>
+                                            updateAvailability(
+                                                idx,
+                                                "endTime",
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="control text-xs"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => removeAvailability(idx)}
+                                        aria-label="Remove window"
+                                        className="grid h-9 w-9 place-items-center rounded-lg border border-rose-200 bg-white text-rose-600 transition hover:bg-rose-50"
+                                    >
+                                        <Trash2 className="h-4 w-4" />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </Card>
+
+            {/* 2. Recurring Class Blocks */}
+            <Card
+                title="Recurring class blocks"
+                description="Block off regular teaching or meeting times so students aren't assigned during them."
+            >
+                <div className="space-y-3">
+                    <button
+                        type="button"
+                        onClick={addClassBlock}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE0EE] bg-[#F8FBFD] px-3 py-1.5 text-xs font-semibold text-[#245D89] transition hover:bg-[#EAF2F8]"
+                    >
+                        <BookOpen className="h-3.5 w-3.5" />
+                        <span>Add class block</span>
+                    </button>
+
+                    {form.data.classSchedule.length === 0 ? (
+                        <p className="text-xs text-[#5C7283]">
+                            No recurring class blocks set.
+                        </p>
+                    ) : (
+                        <div className="space-y-2.5">
+                            {form.data.classSchedule.map((row, idx) => (
+                                <div
+                                    key={idx}
+                                    className="grid gap-2.5 rounded-xl border border-[#DCE6EE] bg-[#F8FBFD] p-3 sm:grid-cols-[1fr_0.9fr_0.9fr_1.4fr_auto] sm:items-center"
+                                >
+                                    <select
+                                        value={row.dayOfWeek}
+                                        onChange={(e) =>
+                                            updateClassBlock(
+                                                idx,
+                                                "dayOfWeek",
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="control text-xs"
+                                    >
+                                        {DAY_NAMES.map((d) => (
+                                            <option
+                                                key={d.value}
+                                                value={d.value}
+                                            >
+                                                {d.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <input
+                                        type="time"
+                                        required
+                                        value={row.startTime}
+                                        onChange={(e) =>
+                                            updateClassBlock(
+                                                idx,
+                                                "startTime",
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="control text-xs"
+                                    />
+                                    <input
+                                        type="time"
+                                        required
+                                        value={row.endTime}
+                                        onChange={(e) =>
+                                            updateClassBlock(
+                                                idx,
+                                                "endTime",
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="control text-xs"
+                                    />
+                                    <input
+                                        type="text"
+                                        placeholder="Class or block label"
+                                        value={row.label || ""}
+                                        onChange={(e) =>
+                                            updateClassBlock(
+                                                idx,
+                                                "label",
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="control text-xs"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => removeClassBlock(idx)}
+                                        aria-label="Remove class block"
+                                        className="grid h-9 w-9 place-items-center rounded-lg border border-rose-200 bg-white text-rose-600 transition hover:bg-rose-50"
+                                    >
+                                        <Trash2 className="h-4 w-4" />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </Card>
+
+            {/* 3. Planned & Official Leave */}
+            <Card
+                title="Planned & official leave"
+                description="Staff see only that you are on leave — private leave reasons are never shown to staff or students."
+            >
+                <div className="space-y-3">
+                    <button
+                        type="button"
+                        onClick={addLeave}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#CFE0EE] bg-[#F8FBFD] px-3 py-1.5 text-xs font-semibold text-[#245D89] transition hover:bg-[#EAF2F8]"
+                    >
+                        <CalendarOff className="h-3.5 w-3.5" />
+                        <span>Add leave period</span>
+                    </button>
+
+                    {form.data.leaves.length === 0 ? (
+                        <p className="text-xs text-[#5C7283]">
+                            No leave periods scheduled.
+                        </p>
+                    ) : (
+                        <div className="space-y-3">
+                            {form.data.leaves.map((row, idx) => (
+                                <div
+                                    key={idx}
+                                    className="rounded-xl border border-[#DCE6EE] bg-[#F8FBFD] p-3.5 space-y-2.5"
+                                >
+                                    <div className="grid gap-2.5 sm:grid-cols-[1fr_1fr_0.8fr_auto] sm:items-center">
+                                        <input
+                                            type="datetime-local"
+                                            required
+                                            value={row.startDateTime}
+                                            onChange={(e) =>
+                                                updateLeave(
+                                                    idx,
+                                                    "startDateTime",
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="control text-xs"
+                                        />
+                                        <input
+                                            type="datetime-local"
+                                            required
+                                            value={row.endDateTime}
+                                            onChange={(e) =>
+                                                updateLeave(
+                                                    idx,
+                                                    "endDateTime",
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="control text-xs"
+                                        />
+                                        <select
+                                            value={row.type}
+                                            onChange={(e) =>
+                                                updateLeave(
+                                                    idx,
+                                                    "type",
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="control text-xs"
+                                        >
+                                            <option value="planned">
+                                                Planned leave
+                                            </option>
+                                            <option value="official">
+                                                Official business
+                                            </option>
+                                        </select>
+                                        <button
+                                            type="button"
+                                            onClick={() => removeLeave(idx)}
+                                            aria-label="Remove leave"
+                                            className="grid h-9 w-9 place-items-center rounded-lg border border-rose-200 bg-white text-rose-600 transition hover:bg-rose-50"
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </button>
+                                    </div>
+                                    <input
+                                        type="text"
+                                        required
+                                        placeholder="Private reason (required, visible only to you)"
+                                        value={row.reason || ""}
+                                        onChange={(e) =>
+                                            updateLeave(
+                                                idx,
+                                                "reason",
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="control text-xs"
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </Card>
+
+            <div className="flex justify-end pt-1">
+                <Button
+                    type="submit"
+                    loading={form.processing}
+                    className="px-6 py-2.5"
+                >
+                    <Save className="h-4 w-4" />
+                    <span>Save counseling schedule</span>
+                </Button>
+            </div>
+        </form>
     );
 }
 
@@ -342,16 +774,19 @@ export default function Schedule({
     events = [],
     groups = [],
     miniCalendar,
-    counts = {},
+    counselorSchedule = { availability: [], classSchedule: [], leaves: [] },
 }) {
-    const [activeTypes, setActiveTypes] = useState(filters?.types || Object.keys(typeMeta));
+    const [activeSection, setActiveSection] = useState("calendar"); // "calendar" | "settings"
+    const [activeTypes, setActiveTypes] = useState(
+        filters?.types || Object.keys(typeMeta),
+    );
     const enabled = activeTypes.length ? activeTypes : Object.keys(typeMeta);
 
     const navigate = (nextView, nextDate, nextTypes = enabled) =>
         router.get(
             "/schedule",
             { view: nextView, date: nextDate, types: nextTypes },
-            { preserveState: true, preserveScroll: true, replace: true }
+            { preserveState: true, preserveScroll: true, replace: true },
         );
 
     const shiftDate = (amount) => {
@@ -372,83 +807,114 @@ export default function Schedule({
     return (
         <Office
             title="My Schedule"
-            eyebrow="Counselor workspace"
-            description="View your daily, weekly, and monthly schedule of appointments and activities."
-            action={null}
-            backgroundImage="/images/dashboardbg.png"
+            eyebrow={null}
+            action={
+                <div className="inline-flex rounded-xl border border-[#DCE6EE] bg-white p-1 shadow-xs">
+                    <button
+                        type="button"
+                        onClick={() => setActiveSection("calendar")}
+                        className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                            activeSection === "calendar"
+                                ? "bg-[#245D89] text-white shadow-xs"
+                                : "text-[#5C7283] hover:text-[#172B3A]"
+                        }`}
+                    >
+                        <Calendar className="h-3.5 w-3.5" />
+                        <span>Calendar</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setActiveSection("settings")}
+                        className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+                            activeSection === "settings"
+                                ? "bg-[#245D89] text-white shadow-xs"
+                                : "text-[#5C7283] hover:text-[#172B3A]"
+                        }`}
+                    >
+                        <SlidersHorizontal className="h-3.5 w-3.5" />
+                        <span>Set Counseling Schedule</span>
+                    </button>
+                </div>
+            }
         >
-            {/* Top Navigation & Controls */}
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={() => navigate(view, new Date().toISOString().slice(0, 10))}
-                        className="rounded-lg border border-[#d6e0d9] bg-white px-4 py-2 text-xs font-bold text-gray-800 shadow-sm transition hover:bg-gray-50 hover:border-gray-300"
-                    >
-                        Today
-                    </button>
-                    <button
-                        type="button"
-                        aria-label="Previous period"
-                        onClick={() => shiftDate(-1)}
-                        className="grid h-9 w-9 place-items-center rounded-lg border border-[#d6e0d9] bg-white text-gray-700 shadow-sm transition hover:bg-gray-50 hover:border-gray-300"
-                    >
-                        <ChevronLeft className="h-4 w-4" />
-                    </button>
-                    <button
-                        type="button"
-                        aria-label="Next period"
-                        onClick={() => shiftDate(1)}
-                        className="grid h-9 w-9 place-items-center rounded-lg border border-[#d6e0d9] bg-white text-gray-700 shadow-sm transition hover:bg-gray-50 hover:border-gray-300"
-                    >
-                        <ChevronRight className="h-4 w-4" />
-                    </button>
-                    <strong className="ml-3 text-base font-bold text-gray-900 tracking-tight">
-                        {title}
-                    </strong>
-                </div>
+            {activeSection === "settings" ? (
+                <ScheduleSettings initialSchedule={counselorSchedule} />
+            ) : (
+                <>
+                    {/* Top Navigation & Controls */}
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    navigate(
+                                        view,
+                                        new Date().toISOString().slice(0, 10),
+                                    )
+                                }
+                                className="rounded-xl border border-[#DCE6EE] bg-white px-3.5 py-2 text-xs font-semibold text-[#172B3A] shadow-xs transition hover:bg-[#EAF2F8]"
+                            >
+                                Today
+                            </button>
+                            <button
+                                type="button"
+                                aria-label="Previous period"
+                                onClick={() => shiftDate(-1)}
+                                className="grid h-9 w-9 place-items-center rounded-xl border border-[#DCE6EE] bg-white text-[#5C7283] shadow-xs transition hover:bg-[#EAF2F8] hover:text-[#172B3A]"
+                            >
+                                <ChevronLeft className="h-4 w-4" />
+                            </button>
+                            <button
+                                type="button"
+                                aria-label="Next period"
+                                onClick={() => shiftDate(1)}
+                                className="grid h-9 w-9 place-items-center rounded-xl border border-[#DCE6EE] bg-white text-[#5C7283] shadow-xs transition hover:bg-[#EAF2F8] hover:text-[#172B3A]"
+                            >
+                                <ChevronRight className="h-4 w-4" />
+                            </button>
+                            <strong className="ml-2 text-base font-bold text-[#172B3A] tracking-tight">
+                                {title}
+                            </strong>
+                        </div>
 
-                {/* View toggle segmented control */}
-                <div className="flex rounded-lg bg-gray-100/90 p-1 shadow-inner border border-gray-200/80">
-                    {["day", "week", "month"].map((item) => (
-                        <button
-                            key={item}
-                            type="button"
-                            onClick={() => navigate(item, date)}
-                            className={`rounded-md px-5 py-1.5 text-xs font-bold capitalize transition duration-150 ${
-                                view === item
-                                    ? "bg-[#18453b] text-white shadow-sm"
-                                    : "text-gray-600 hover:text-gray-900 hover:bg-white/50"
-                            }`}
-                        >
-                            {item}
-                        </button>
-                    ))}
-                </div>
-            </div>
-
-            {/* Main Schedule 2-Column Layout */}
-            <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-                {/* Left Panel: Mini Calendar & Quick Filters */}
-                <aside className="space-y-5">
-                    <MiniCalendar
-                        miniCalendar={miniCalendar}
-                        date={date}
-                        onSelect={(nextDate) => navigate(view, nextDate)}
-                    />
-                    <Filters types={activeTypes} onChange={setTypes} />
-                </aside>
-
-                {/* Right Panel: Day/Week/Month Content + Wellness Banner */}
-                <section className="flex flex-col justify-between rounded-2xl bg-cream p-6 shadow-[0_8px_28px_rgba(47,93,80,0.07)] transition-opacity duration-200">
-                    <div className="flex-1">
-                        {view === "day" && <DayView events={events} />}
-                        {view === "week" && <WeekView groups={groups} />}
-                        {view === "month" && <MonthView groups={groups} />}
+                        <div className="inline-flex rounded-xl border border-[#DCE6EE] bg-white p-1 shadow-xs">
+                            {["day", "week", "month"].map((item) => (
+                                <button
+                                    key={item}
+                                    type="button"
+                                    onClick={() => navigate(item, date)}
+                                    className={`rounded-lg px-4 py-1.5 text-xs font-semibold capitalize transition ${
+                                        view === item
+                                            ? "bg-[#245D89] text-white shadow-xs"
+                                            : "text-[#5C7283] hover:text-[#172B3A]"
+                                    }`}
+                                >
+                                    {item}
+                                </button>
+                            ))}
+                        </div>
                     </div>
-                    <WellnessCard />
-                </section>
-            </div>
+
+                    {/* Main Schedule 2-Column Layout */}
+                    <div className="grid gap-6 lg:grid-cols-[270px_minmax(0,1fr)]">
+                        <aside className="space-y-4">
+                            <MiniCalendar
+                                miniCalendar={miniCalendar}
+                                onSelect={(nextDate) =>
+                                    navigate(view, nextDate)
+                                }
+                            />
+                            <Filters types={activeTypes} onChange={setTypes} />
+                        </aside>
+
+                        <section className="rounded-2xl border border-[#DCE6EE] bg-white p-5 sm:p-6 shadow-[0_6px_24px_rgba(23,43,58,0.04)]">
+                            {view === "day" && <DayView events={events} />}
+                            {view === "week" && <WeekView groups={groups} />}
+                            {view === "month" && <MonthView groups={groups} />}
+                        </section>
+                    </div>
+                </>
+            )}
         </Office>
     );
 }

@@ -173,6 +173,7 @@ class ReportController extends Controller
             'total_appointments' => (clone $appointmentQuery)->count(),
             'walk_ins' => (clone $appointmentQuery)->where('type', 'walk_in')->count(),
             'scheduled' => (clone $appointmentQuery)->where(fn ($q) => $q->whereNull('type')->orWhere('type', '!=', 'walk_in'))->count(),
+            'priority_appointments' => (clone $appointmentQuery)->whereIn('priority', ['urgent', 'elevated'])->count(),
             'completed_appointments' => (clone $appointmentQuery)->where('status', 'completed')->count(),
             'total_testing' => (clone $testingQuery)->count(),
             'approved_testing' => (clone $testingQuery)->where('status', 'approved')->count(),
@@ -378,6 +379,7 @@ class ReportController extends Controller
                 fputcsv($out, ['--- OFFICE PERFORMANCE METRICS ('.$from.' to '.$to.') ---'], ',', '"', '');
                 fputcsv($out, ['Metric', 'Value'], ',', '"', '');
                 fputcsv($out, ['Total Appointments', $kpis['total_appointments']], ',', '"', '');
+                fputcsv($out, ['Priority-Flagged Appointments', $kpis['priority_appointments'] ?? 0], ',', '"', '');
                 fputcsv($out, ['Walk-in Appointments', $kpis['walk_ins']], ',', '"', '');
                 fputcsv($out, ['Scheduled Appointments', $kpis['scheduled']], ',', '"', '');
                 fputcsv($out, ['Completed Sessions', $kpis['completed_appointments']], ',', '"', '');

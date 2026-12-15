@@ -28,7 +28,7 @@ export default function WizardStep3Signature({
     const applyContextStyles = (canvas, dpr = 1) => {
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
-        ctx.strokeStyle = "#0369a1"; // sky-700
+        ctx.strokeStyle = "#245D89";
         ctx.lineWidth = 2.5 * dpr;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
@@ -254,19 +254,7 @@ export default function WizardStep3Signature({
     };
 
     return (
-        <form onSubmit={handleProceed} className="space-y-6">
-            <div className="bg-sky-50 border border-sky-200 rounded-xl p-4 text-xs text-sky-950 flex items-start gap-3">
-                <span className="text-base">✍️</span>
-                <div className="leading-relaxed">
-                    <strong className="font-semibold block text-sky-900 mb-0.5">
-                        Step 3 of 4: Verification &amp; Digital Signature
-                    </strong>
-                    Provide your electronic signature to certify that all
-                    information submitted in your intake form is true, correct,
-                    and authorized for ethical counseling use.
-                </div>
-            </div>
-
+        <form onSubmit={handleProceed} className="space-y-5">
             {error && (
                 <div
                     role="alert"
@@ -289,25 +277,22 @@ export default function WizardStep3Signature({
                 </div>
             )}
 
-            <Card
-                title="Digital Signature"
-                description="Your signature will be embedded onto your official counseling intake document."
-            >
+            <Card title="Sign your request">
                 {/* Mode Switcher */}
-                <div className="flex gap-2 mb-4">
+                <div className="inline-flex rounded-xl bg-[#F3F6F9] p-1 mb-4">
                     <button
                         type="button"
                         onClick={() => {
                             setSignatureMode("drawn");
                             appointmentForm.setData("signature_type", "drawn");
                         }}
-                        className={`px-4 py-2 text-xs font-semibold rounded-lg border transition ${
+                        className={`px-4 py-2 text-xs font-semibold rounded-lg transition ${
                             signatureMode === "drawn"
-                                ? "bg-sky-600 text-white border-sky-600 shadow-xs"
-                                : "bg-white text-slate-700 border-sky-200 hover:bg-sky-50"
+                                ? "bg-white text-[#172B3A] shadow-xs"
+                                : "text-[#5C7283] hover:text-[#172B3A]"
                         }`}
                     >
-                        ✏️ Draw Digital Signature
+                        Draw signature
                     </button>
                     <button
                         type="button"
@@ -315,13 +300,13 @@ export default function WizardStep3Signature({
                             setSignatureMode("typed");
                             appointmentForm.setData("signature_type", "typed");
                         }}
-                        className={`px-4 py-2 text-xs font-semibold rounded-lg border transition ${
+                        className={`px-4 py-2 text-xs font-semibold rounded-lg transition ${
                             signatureMode === "typed"
-                                ? "bg-sky-600 text-white border-sky-600 shadow-xs"
-                                : "bg-white text-slate-700 border-sky-200 hover:bg-sky-50"
+                                ? "bg-white text-[#172B3A] shadow-xs"
+                                : "text-[#5C7283] hover:text-[#172B3A]"
                         }`}
                     >
-                        ⌨️ Type Full Name
+                        Type name
                     </button>
                 </div>
 
@@ -447,15 +432,15 @@ export default function WizardStep3Signature({
                 </div>
             </Card>
 
-            <div className="flex justify-between items-center pt-6 border-t border-slate-200">
+            <div className="flex justify-between items-center pt-2">
                 <Button secondary type="button" onClick={onBack}>
-                    &larr; Back to Questionnaire
+                    &larr; Back
                 </Button>
                 <button
                     type="submit"
-                    className="inline-flex items-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-6 py-2.5 text-sm font-semibold shadow-sm hover:shadow transition"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#245D89] hover:bg-[#1C4A6E] text-white px-6 py-3 text-sm font-semibold shadow-sm transition active:scale-[0.99]"
                 >
-                    <span>Proceed to Document Preview</span>
+                    <span>Next: Review</span>
                     <span aria-hidden="true">&rarr;</span>
                 </button>
             </div>

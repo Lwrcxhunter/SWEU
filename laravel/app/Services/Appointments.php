@@ -7,6 +7,7 @@ use App\Models\CounselingSession;
 use App\Models\OfficeAlert;
 use App\Models\Student;
 use App\Models\User;
+use App\Support\EmotionalCheckIn;
 use App\Support\Ids;
 use App\Support\Views;
 use Illuminate\Support\Facades\DB;
@@ -45,6 +46,12 @@ class Appointments
                 }
             }
 
+            $emotionalCheckIn = EmotionalCheckIn::fromInput(
+                $data['emotional_mood'] ?? null,
+                $data['urgency_preference'] ?? null,
+            );
+            $priority = $emotionalCheckIn['priority'] ?? 'normal';
+
             $appointment = Appointment::create([
                 'student_id' => Ids::object($student->id),
                 'counselor_id' => null,
@@ -54,6 +61,8 @@ class Appointments
                 'scheduled_time' => $data['scheduled_time'] ?? null,
                 'preferred_period' => isset($data['preferred_period']) ? strtolower($data['preferred_period']) : null,
                 'status' => 'pending_assignment',
+                'priority' => $priority,
+                'emotional_checkin' => $emotionalCheckIn,
                 'version' => 1,
                 'slot_key' => null,
                 'initial_visit_questionnaire' => [
@@ -68,8 +77,12 @@ class Appointments
                 'signed_at' => ! empty($signature) ? new UTCDateTime(now()) : null,
             ]);
 
+            $staffNotice = in_array($priority, ['urgent', 'elevated'], true)
+                ? '[Priority Scheduling] A new appointment request needs prompt counselor assignment.'
+                : 'A new appointment request is pending counselor assignment.';
+
             foreach (User::where('role', 'staff')->where('active', true)->get() as $staffUser) {
-                $this->alert($staffUser, $appointment, 'appointment', 'A new appointment request is pending counselor assignment.');
+                $this->alert($staffUser, $appointment, 'appointment', $staffNotice);
             }
 
             return $appointment;
@@ -165,7 +178,10 @@ class Appointments
                 $appointment->scheduled_date = $scheduledDate;
                 $appointment->scheduled_time = $scheduledTime;
                 $appointment->slot_key = $this->slot($counselor->id, $scheduleRequest);
-                $this->alert($counselor, $appointment, 'appointment', 'An appointment has been assigned to you. Review and accept schedule.');
+                $counselorNotice = EmotionalCheckIn::isPriority($appointment->emotional_checkin)
+                    ? '[Priority Review] A high-priority student appointment has been assigned to you. Please review and respond promptly.'
+                    : 'An appointment has been assigned to you. Review and accept schedule.';
+                $this->alert($counselor, $appointment, 'appointment', $counselorNotice);
             } elseif ($action === 'counselor_accept') {
                 abort_unless($isCounselor, 403);
                 if ($appointment->status !== 'assigned_pending_counselor') {

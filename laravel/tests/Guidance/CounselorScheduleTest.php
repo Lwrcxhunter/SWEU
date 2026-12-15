@@ -26,8 +26,10 @@ class CounselorScheduleTest extends GuidanceTestCase
         ];
 
         $this->actingAs($counselor)->get('/counselor/schedule')
+            ->assertRedirect('/schedule');
+        $this->actingAs($counselor)->get('/schedule')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('Counselor/Schedule'));
+            ->assertInertia(fn (Assert $page) => $page->component('Schedule'));
         $this->actingAs($counselor)->put('/api/counselor/schedule', $schedule)
             ->assertRedirect()
             ->assertSessionHasNoErrors();
@@ -124,12 +126,13 @@ class CounselorScheduleTest extends GuidanceTestCase
         $this->appointment($counselor, status: 'confirmed');
 
         $this->actingAs($counselor)
-            ->get('/counselor/schedule')
+            ->get('/schedule?date=2026-10-05')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
-                ->component('Counselor/Schedule')
-                ->has('appointments', 1)
-                ->where('appointments.0.scheduled_time', '10:00'));
+                ->component('Schedule')
+                ->has('events', 1)
+                ->where('events.0.type', 'appointment')
+                ->where('events.0.start', fn ($v) => str_contains((string) $v, '10:00:00')));
 
         $this->actingAs($counselor)->put('/api/counselor/schedule', [
             'availability' => [

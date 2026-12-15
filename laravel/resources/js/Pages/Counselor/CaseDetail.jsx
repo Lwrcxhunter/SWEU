@@ -50,7 +50,7 @@ export default function CaseDetail({
         setSlotsError("");
         followUp.setData("scheduledTime", "");
         axios
-            .get(route("cases.follow-up-slots", caseRecord.id), {
+            .get(route("cases.follow-up-slots", caseRecord.id, false), {
                 params: { date: followUp.data.targetDate },
             })
             .then(({ data }) => {
@@ -79,7 +79,7 @@ export default function CaseDetail({
         setCaseSuccess("");
         followUp.clearErrors();
         axios
-            .post(route("cases.follow-up", caseRecord.id), followUp.data)
+            .post(route("cases.follow-up", caseRecord.id, false), followUp.data)
             .then(() => {
                 setShowFollowUp(false);
                 setCaseSuccess(
@@ -112,7 +112,7 @@ export default function CaseDetail({
         setCaseError("");
         setCaseSuccess("");
         axios
-            .post(route("cases.close", caseRecord.id))
+            .post(route("cases.close", caseRecord.id, false))
             .then(() => {
                 setCaseSuccess("Case closed. Its history remains available.");
                 router.reload({ preserveScroll: true });
@@ -145,9 +145,9 @@ export default function CaseDetail({
         )[0];
 
     return (
-        <Office backgroundImage="/images/dashboardbg.png"
+        <Office
             title={caseRecord.case_number}
-            eyebrow="Counseling case"
+            eyebrow={null}
             description={`${student.name} · ${caseRecord.category.replaceAll("_", " ")}`}
         >
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">

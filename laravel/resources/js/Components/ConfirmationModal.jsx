@@ -31,17 +31,17 @@ export default function ConfirmationModal({
             initialFocus={cancelRef}
             className="fixed inset-0 z-50"
         >
-            <div className="fixed inset-0 bg-slate-900/40" aria-hidden="true" />
+            <div className="fixed inset-0 bg-[#0E2438]/45 backdrop-blur-xs" aria-hidden="true" />
             <div className="fixed inset-0 overflow-y-auto p-4">
                 <div className="flex min-h-full items-center justify-center">
                     <DialogPanel
-                        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+                        className="w-full max-w-md rounded-2xl border border-[#DCE6EE] bg-white p-6 shadow-[0_18px_48px_rgba(23,43,58,0.18)]"
                         aria-busy={processing}
                     >
-                        <DialogTitle className="text-lg font-bold text-slate-900">
+                        <DialogTitle className="text-lg font-bold text-[#172B3A]">
                             {title}
                         </DialogTitle>
-                        <Description className="mt-2 text-sm leading-6 text-slate-600">
+                        <Description className="mt-2 text-sm leading-6 text-[#5C7283]">
                             {description}
                         </Description>
                         {Object.values(errors)
@@ -61,7 +61,7 @@ export default function ConfirmationModal({
                                 type="button"
                                 disabled={processing}
                                 onClick={close}
-                                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="rounded-xl border border-[#CFE0EE] bg-white px-4 py-2 text-sm font-semibold text-[#245D89] hover:bg-[#EAF2F8] disabled:cursor-not-allowed disabled:opacity-50 transition"
                             >
                                 Go back
                             </button>
@@ -71,7 +71,7 @@ export default function ConfirmationModal({
                                 onClick={() => {
                                     if (!processing) onConfirm();
                                 }}
-                                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 ${destructive ? "bg-rose-700 hover:bg-rose-800" : "bg-sky-700 hover:bg-sky-800"}`}
+                                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 transition ${destructive ? "bg-rose-600 hover:bg-rose-700" : "bg-[#245D89] hover:bg-[#1C4A6E]"}`}
                             >
                                 {processing && (
                                     <LoaderCircle

@@ -71,8 +71,8 @@ export default function PersonalInformation({
                 drugs: sub.drugs || "No",
             },
         },
-        is_sworn_truthful: false,
-        signed_agreement: false,
+        is_sworn_truthful: Boolean(student?.intake_record?.is_sworn_truthful),
+        signed_agreement: Boolean(student?.intake_record?.signed_agreement),
     });
 
     const [programOptions, setProgramOptions] = useState(() => {
@@ -100,24 +100,54 @@ export default function PersonalInformation({
         }
     }, [form.data.college, programs]);
 
+    const [section, setSection] = useState(1);
+
     const handleSubmit = (e) => {
         e.preventDefault();
-        form.post(route("personal-information.store"));
+        form.post(route("personal-information.store", {}, false));
     };
 
+    const profileSections = [
+        { num: 1, label: "Basic & Academic" },
+        { num: 2, label: "Address & Emergency" },
+        { num: 3, label: "Health" },
+        { num: 4, label: "Consent" },
+    ];
+
     return (
-        <Office
-            title="Personal information"
-            eyebrow="Student profile & intake record"
-            description="Keep your contact, academic, and medical profile up to date. Medical and sensitive personal details remain confidential."
-        >
-            <form onSubmit={handleSubmit} className="max-w-4xl space-y-6">
+        <Office title="Your profile" eyebrow={null}>
+            <form onSubmit={handleSubmit} className="max-w-4xl space-y-5">
                 <Errors errors={form.errors} />
 
-                <Card
-                    title="01 / Personal & academic details"
-                    description="Your official identity and academic enrollment record."
-                >
+                {/* Section Tabs */}
+                <div className="flex flex-wrap gap-1.5 rounded-2xl border border-[#DCE6EE] bg-white p-1.5 shadow-xs">
+                    {profileSections.map((s) => (
+                        <button
+                            key={s.num}
+                            type="button"
+                            onClick={() => setSection(s.num)}
+                            className={`flex-1 min-w-[120px] inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                                section === s.num
+                                    ? "bg-[#245D89] text-white shadow-xs"
+                                    : "text-[#5C7283] hover:bg-[#EAF2F8]/60 hover:text-[#172B3A]"
+                            }`}
+                        >
+                            <span
+                                className={`grid h-5 w-5 place-items-center rounded-full text-[10px] font-bold ${
+                                    section === s.num
+                                        ? "bg-white/20 text-white"
+                                        : "bg-[#F3F6F9] text-[#5C7283]"
+                                }`}
+                            >
+                                {s.num}
+                            </span>
+                            <span>{s.label}</span>
+                        </button>
+                    ))}
+                </div>
+
+                <div className={section === 1 ? "block" : "hidden"}>
+                <Card title="Basic & academic details">
                     <div className="grid gap-5 md:grid-cols-3">
                         <Field
                             form={form}
@@ -301,12 +331,19 @@ export default function PersonalInformation({
                         />
                     </div>
                 </Card>
+                </div>
 
-                <AddressFields form={form} />
-                <EmergencyFields form={form} />
-                <MedicalHistoryFields form={form} />
+                <div className={section === 2 ? "space-y-5" : "hidden"}>
+                    <AddressFields form={form} />
+                    <EmergencyFields form={form} />
+                </div>
 
-                <Card className="border-sky-200 bg-sky-50/40">
+                <div className={section === 3 ? "block" : "hidden"}>
+                    <MedicalHistoryFields form={form} />
+                </div>
+
+                <div className={section === 4 ? "block" : "hidden"}>
+                <Card className="border-[#CFE0EE] bg-[#EAF2F8]/40">
                     <div className="space-y-4">
                         <div>
                             <label className="flex items-start gap-3 text-xs leading-5 text-slate-800 cursor-pointer">
@@ -371,25 +408,54 @@ export default function PersonalInformation({
                             )}
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-sky-100">
-                            <Link
-                                href={route("student.dashboard")}
-                                className="text-xs font-semibold text-slate-600 hover:text-slate-900 underline"
-                            >
-                                Cancel & Return to Dashboard
-                            </Link>
+                        <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#CFE0EE]">
                             <Button
+                                secondary
+                                type="button"
+                                onClick={() => setSection(3)}
+                            >
+                                &larr; Back
+                            </Button>
+                            <button
                                 type="submit"
                                 disabled={form.processing}
-                                className="px-6 py-2.5"
+                                className="inline-flex items-center gap-2 rounded-xl bg-[#245D89] hover:bg-[#1C4A6E] text-white px-6 py-2.5 text-sm font-semibold shadow-sm transition disabled:opacity-50"
                             >
-                                {form.processing
-                                    ? "Saving..."
-                                    : "Save Information"}
-                            </Button>
+                                {form.processing ? "Saving..." : "Save profile"}
+                            </button>
                         </div>
                     </div>
                 </Card>
+                </div>
+
+                {section < 4 && (
+                    <div className="flex items-center justify-between pt-1">
+                        {section > 1 ? (
+                            <Button
+                                secondary
+                                type="button"
+                                onClick={() => setSection((s) => s - 1)}
+                            >
+                                &larr; Back
+                            </Button>
+                        ) : (
+                            <Link
+                                href={route("student.dashboard")}
+                                className="text-xs font-semibold text-[#5C7283] hover:text-[#172B3A]"
+                            >
+                                &larr; Dashboard
+                            </Link>
+                        )}
+                        <button
+                            type="button"
+                            onClick={() => setSection((s) => s + 1)}
+                            className="inline-flex items-center gap-2 rounded-xl bg-[#245D89] hover:bg-[#1C4A6E] text-white px-5 py-2.5 text-sm font-semibold shadow-sm transition"
+                        >
+                            <span>Next</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </button>
+                    </div>
+                )}
             </form>
         </Office>
     );

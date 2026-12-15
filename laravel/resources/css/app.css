@@ -19,15 +19,50 @@
 }
 
 :root {
-    --color-primary: #2F6693;
-    --color-primary-soft: #DCEAF3;
-    --color-background: #F7F5EF;
+    --color-primary: #245D89;
+    --color-primary-soft: #EAF2F8;
+    --color-background: #F3F6F9;
     --color-surface: #FFFFFF;
-    --color-secondary: #7398B4;
+    --color-secondary: #5C7283;
     --color-pending: #E8C98A;
-    --color-text: #263B36;
-    --color-muted: #6D7974;
-    --color-border: #E3E5DF;
+    --color-text: #172B3A;
+    --color-muted: #5C7283;
+    --color-border: #DCE6EE;
+    --sweu-blue: #245D89;
+    --sweu-blue-dark: #1C4A6E;
+    --sweu-blue-soft: #EAF2F8;
+    --sweu-sage: #3B7A57;
+    --sweu-sage-soft: #EBF4EE;
+    --sweu-ink: #172B3A;
+    --sweu-muted: #5C7283;
+    --sweu-canvas: #F3F6F9;
+}
+
+.sweu-canvas,
+.student-canvas {
+    background-color: var(--sweu-canvas);
+    background-image:
+        radial-gradient(ellipse 68% 46% at 10% -4%, rgba(36, 93, 137, 0.10), transparent 62%),
+        radial-gradient(ellipse 58% 42% at 92% 4%, rgba(59, 122, 87, 0.09), transparent 60%),
+        radial-gradient(ellipse 52% 38% at 50% 100%, rgba(36, 93, 137, 0.04), transparent 65%);
+    background-attachment: fixed;
+    color: var(--sweu-ink);
+}
+
+.sweu-canvas .office-card,
+.student-canvas .office-card {
+    border-color: #DCE6EE;
+    box-shadow: 0 6px 24px rgba(23, 43, 58, 0.04);
+}
+
+.sweu-canvas .office-card > h2,
+.student-canvas .office-card > h2 {
+    color: var(--sweu-ink);
+}
+
+.sweu-canvas .office-card > p,
+.student-canvas .office-card > p {
+    color: var(--sweu-muted);
 }
 
 body {
@@ -52,8 +87,13 @@ button:not(:disabled) {
 }
 
 :focus-visible {
-    outline: 2px solid var(--color-secondary);
-    outline-offset: 3px;
+    outline: 2px solid var(--sweu-blue);
+    outline-offset: 2px;
+}
+
+[role="menu"]:focus,
+[role="menu"]:focus-visible {
+    outline: none;
 }
 
 @layer components {
